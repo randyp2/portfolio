@@ -7,15 +7,13 @@ import DynamicEducationAsciiArt from "../components/DynamicEducationAsciiArt";
 import DynamicEducationDetails from "../components/DynamicEducationDetails";
 import type { AboutPanelId } from "../content/about";
 import { useRandomizedPanelTransition } from "../hooks/useRandomizedPanelTransition";
+import { useRangeOpacity } from "../hooks/useWorldFocus";
 import { getAboutGravityScale } from "../physics/aboutGravityZone";
-import {
-  FADE_RADIUS,
-  type BallCoordinates,
-} from "../typesConstants";
+import { useWorldStore } from "../state/useWorldStore";
+import type { BallCoordinates } from "../typesConstants";
 
 interface AboutProps {
   centerX: number;
-  ballX: number;
   ballPositionRef: RefObject<BallCoordinates>;
   viewportCenterX: number;
 }
@@ -25,7 +23,6 @@ interface AboutProps {
  */
 const About: React.FC<AboutProps> = ({
   centerX,
-  ballX,
   ballPositionRef,
   viewportCenterX,
 }) => {
@@ -37,14 +34,12 @@ const About: React.FC<AboutProps> = ({
     requestValue: setActivePanelId,
     selectedValue: selectedPanelId,
   } = useRandomizedPanelTransition<AboutPanelId>("now");
-  const distanceFromSection = Math.abs(ballX - centerX);
-  const opacity = Math.max(0, 1 - distanceFromSection / FADE_RADIUS);
-  const gravityScale = getAboutGravityScale(
-    ballX,
-    centerX,
-    viewportCenterX * 2,
+  const opacity = useRangeOpacity(centerX, centerX);
+  // Gravity follows the physical ball, not the camera focus
+  const isLowGravityActive = useWorldStore(
+    (state) =>
+      getAboutGravityScale(state.ballX, centerX, viewportCenterX * 2) < 0.95,
   );
-  const isLowGravityActive = gravityScale < 0.95;
 
   return (
     <motion.section

@@ -11,12 +11,12 @@ import {
   type PhysicsEntity,
 } from "../physics/SimplePhysics";
 import { getAboutGravityScale } from "../physics/aboutGravityZone";
+import type { ColliderBoundsHandler } from "../hooks/useColliderBounds";
 import { useWorldStore } from "../state/useWorldStore";
 import {
   BALL_RADIUS,
   type BallCoordinates,
   CAMERA_LERP,
-  type COLLIDERES_RECT,
   EXPERIENCE_SECTION_IDS,
   isExperienceSectionId,
   SECTION_SPACING_MULTIPLIER,
@@ -37,14 +37,54 @@ import Thanks from "../sections/Thanks";
 import MassBlock from "./MassBlock";
 import SkillColumn from "@/sections/SkillColumn";
 
+// Skill categories for each SkillColumn
+const LANGUAGE_SKILLS: readonly string[] = [
+  "java",
+  "typescript",
+  "cpp",
+  "c",
+  "csharp",
+  "python",
+  "sql",
+  "swift",
+  "go",
+];
+
+const TOOL_SKILLS: readonly string[] = [
+  "git",
+  "docker",
+  "aws",
+  "supabase",
+  "postman",
+];
+
+const FRAMEWORK_SKILLS: readonly string[] = [
+  "springboot",
+  "react",
+  "nextjs",
+  "nodejs",
+  "django",
+  "postgresql",
+  "fastapi",
+];
+
+/**
+ * Desktop world: owns the physics loop and camera, and positions every
+ * section along one horizontal track.
+ *
+ * Per-frame motion (camera, ball, blocks) is written straight to the DOM.
+ * This component must not subscribe to per-tick store values such as
+ * `ballX`, or the whole world re-renders on every store update; sections
+ * select their own derived values instead.
+ */
 const WorldCanvas: React.FC = () => {
   /* ====== PHYSICS AND LAUNCHING LOGIC VARIABLES ====== */
   // use useRef to persist between renders (retain values between renders and dont re-render when changed)
   const physicsRef = useRef<SimplePhysics | null>(null);
+  // Mirrors physicsRef so a new engine re-renders the children bound to it
+  const [physics, setPhysics] = useState<SimplePhysics | null>(null);
   const animationFrameRef = useRef<number>(0);
   const lastTimeRef = useRef<number>(Date.now());
-  const [isLaunching, setIsLaunching] = useState(false);
-  const launchTimeoutRef = useRef<number>(0);
 
   // Ref for direct DOM manipulation of camera and ball (avoids re-renders)
   const worldContainerRef = useRef<HTMLDivElement>(null);
@@ -55,7 +95,8 @@ const WorldCanvas: React.FC = () => {
   });
   const cameraXRef = useRef<number>(0);
   const lastStoreUpdateRef = useRef<number>(0);
-  const colliderHitSequenceRef = useRef<number>(0);
+  // Colliders in physics coordinates, kept so a rebuilt engine can be re-seeded
+  const collidersRef = useRef<Map<string, ColliderRect>>(new Map());
 
   // Ref map for block DOM elements (for direct DOM manipulation)
   const blockRefsMap = useRef<Map<string, HTMLDivElement>>(new Map());
@@ -64,23 +105,15 @@ const WorldCanvas: React.FC = () => {
   const [, forceUpdate] = useState({});
 
   /* ====== BALL POSITIONING AND CAMERA POSITION LOGIC VARIABLES ====== */
-  const {
-    ballX,
-    ballY,
-    cameraX,
-    isJumping,
-    setBallPosition,
-    setCameraX,
-    setSections,
-  } = useWorldStore(); // Pull the zustand store
+  const setBallPosition = useWorldStore((state) => state.setBallPosition);
+  const setCameraX = useWorldStore((state) => state.setCameraX);
+  const setSections = useWorldStore((state) => state.setSections);
+  const recordColliderHit = useWorldStore(
+    (state) => state.recordColliderHit,
+  );
   const [viewportWidth, setViewportWidth] = useState(window.innerWidth);
   const [viewportHeight, setViewportHeight] = useState(window.innerHeight);
   const viewportCenterX = viewportWidth / 2;
-  const [colliders, setColliders] = useState<COLLIDERES_RECT[]>([]); // Store bounds of glass cards for collision detection
-  const [lastColliderHit, setLastColliderHit] = useState<{
-    title: string;
-    sequence: number;
-  } | null>(null);
 
   /**
    * @brief Set up dynamic sections based on viewport width
@@ -131,7 +164,7 @@ const WorldCanvas: React.FC = () => {
       Object.values(dynamicSections).at(-1)?.x ?? viewportWidth;
 
     // Initialize physics engine
-    physicsRef.current = new SimplePhysics(
+    const engine = new SimplePhysics(
       0, // start ballX
       viewportHeight - WORLD_FLOOR_OFFSET - BALL_RADIUS,
       BALL_RADIUS, // ball radius
@@ -139,13 +172,10 @@ const WorldCanvas: React.FC = () => {
       viewportHeight - WORLD_FLOOR_OFFSET, // floor collision plane
       viewportCenterX, // center of viewpointX
     );
-    physicsRef.current.onColliderCollision = (title: string) => {
-      colliderHitSequenceRef.current += 1;
-      setLastColliderHit({
-        title,
-        sequence: colliderHitSequenceRef.current,
-      });
-    };
+    engine.onColliderCollision = recordColliderHit;
+    engine.setColliders(Array.from(collidersRef.current.values()));
+    physicsRef.current = engine;
+    setPhysics(engine);
 
     // Camera initial position x
     let currentCameraX: number = viewportCenterX;
@@ -240,6 +270,7 @@ const WorldCanvas: React.FC = () => {
     };
   }, [
     dynamicSections,
+    recordColliderHit,
     setBallPosition,
     setCameraX,
     viewportCenterX,
@@ -256,14 +287,23 @@ const WorldCanvas: React.FC = () => {
   }, [dynamicSections, setSections]);
 
   /**
-   * @brief If isJumping is true, set position of ball in physics engine to match zustand store
-   * @dependencies ballX, ballY, isJumping
+   * @brief When a navbar jump lands in the store, move the physics ball there.
+   * Subscribes outside React so per-tick position updates never re-render.
    */
-  useEffect(() => {
-    if (isJumping && physicsRef.current) {
-      physicsRef.current.setPosition(ballX, ballY);
-    }
-  }, [ballX, ballY, isJumping]);
+  useEffect(
+    () =>
+      useWorldStore.subscribe((state, previous) => {
+        const isNewJump =
+          state.isJumping &&
+          (!previous.isJumping ||
+            state.ballX !== previous.ballX ||
+            state.ballY !== previous.ballY);
+        if (isNewJump) {
+          physicsRef.current?.setPosition(state.ballX, state.ballY);
+        }
+      }),
+    [],
+  );
 
   /**
    * @brief Update viewport dimensions and physics world height on window resize
@@ -282,95 +322,43 @@ const WorldCanvas: React.FC = () => {
     return () => window.removeEventListener("resize", handleResize); // Cleanup
   }, []);
 
-  /* Add rectangles of possible colliders */
   /**
-   * @brief Handle bounds reported by GlassCard components
-   * @dependencies none
+   * @brief Convert a collider's screen rect to physics coordinates and apply it.
+   * cameraXRef changes in the same frame as the world transform, so any
+   * measurement pairs a rect with the camera offset that produced it.
+   * Recreated when viewportCenterX changes so sections re-report.
    */
-  const handleCardBounds = useCallback((bounds: COLLIDERES_RECT) => {
-    setColliders((prev: COLLIDERES_RECT[]) => {
-      // Replace existing entry for this card
-      const filtered = prev.filter((b) => b.title !== bounds.title);
-      return [...filtered, bounds];
-    });
-  }, []);
-
-  /**
-   * @brief Update colliders in physics engine when colliders state changes
-   * @dependencies colliders
-   */
-  useEffect(() => {
-    // Update colliders in physics engine to handle collisions
-    if (physicsRef.current) {
-      const simplifiedColliders: ColliderRect[] = colliders.map(
-        ({ title: id, x1: leftX, x2: rightX, y1: topY, y2: bottomY }) => ({
-          id,
-          leftX,
-          rightX,
-          topY,
-          bottomY,
-        }),
+  const handleColliderBounds = useCallback<ColliderBoundsHandler>(
+    (title, screenRect) => {
+      const screenToPhysicsX = cameraXRef.current - viewportCenterX;
+      collidersRef.current.set(title, {
+        id: title,
+        leftX: screenRect.left + screenToPhysicsX,
+        rightX: screenRect.right + screenToPhysicsX,
+        topY: screenRect.top,
+        bottomY: screenRect.bottom,
+      });
+      physicsRef.current?.setColliders(
+        Array.from(collidersRef.current.values()),
       );
-
-      physicsRef.current.setColliders(simplifiedColliders);
-    }
-  }, [colliders]);
+    },
+    [viewportCenterX],
+  );
 
   /**
    * @brief Handle launch event from Ball component
    * @dependencies none
    */
   const handleLaunch = useCallback((vx: number, vy: number) => {
-    if (physicsRef.current) {
-      // Set velocities computed by Ball component
-      physicsRef.current.setVelocity(vx, vy);
-
-      // Slight glow/flare when launching
-      setIsLaunching(true);
-
-      // Clear any existing timeout
-      if (launchTimeoutRef.current) {
-        clearTimeout(launchTimeoutRef.current);
-      }
-
-      // Reset launch state after animation
-      launchTimeoutRef.current = window.setTimeout(() => {
-        setIsLaunching(false);
-      }, 400);
-    }
+    physicsRef.current?.setVelocity(vx, vy);
   }, []);
-
-  // Skill categories for each SkillColumn
-  const languageSkills = [
-    "java",
-    "typescript",
-    "cpp",
-    "c",
-    "csharp",
-    "python",
-    "sql",
-    "swift",
-    "go",
-  ];
-
-  const toolSkills = ["git", "docker", "aws", "supabase", "postman"];
-
-  const frameworkSkills = [
-    "springboot",
-    "react",
-    "nextjs",
-    "nodejs",
-    "django",
-    "postgresql",
-    "fastapi",
-  ];
 
   // Callback to force re-render when blocks spawn
   const handleSpawn = useCallback(() => {
     forceUpdate({});
   }, []);
 
-  if (!physicsRef.current) return null; // Edge case - wait for physics to initialize
+  if (!physics) return null; // Edge case - wait for physics to initialize
 
   return (
     <div className="fixed inset-0 overflow-hidden">
@@ -382,7 +370,7 @@ const WorldCanvas: React.FC = () => {
       >
         {/* Starfield background */}
         <StarField
-          worldWidth={physicsRef.current?.worldWidth}
+          worldWidth={physics.worldWidth}
           viewportHeight={viewportHeight}
         />
 
@@ -394,7 +382,6 @@ const WorldCanvas: React.FC = () => {
 
         <About
           centerX={dynamicSections.about.x}
-          ballX={ballX}
           ballPositionRef={liveBallPositionRef}
           viewportCenterX={viewportCenterX}
         />
@@ -402,60 +389,45 @@ const WorldCanvas: React.FC = () => {
         <Experience
           ballPositionRef={liveBallPositionRef}
           centerX={dynamicSections.experience.x}
-          ballX={ballX}
           viewportWidth={viewportWidth}
         />
 
         <Projects
           centerX={dynamicSections.projects.x}
-          ballX={ballX}
-          cameraX={cameraX}
-          viewportCenterX={viewportCenterX}
-          lastColliderHit={lastColliderHit}
-          onBoundsChange={handleCardBounds}
+          onBoundsChange={handleColliderBounds}
         />
 
         <SkillColumn
           centerX={dynamicSections.languages.x}
-          ballX={ballX}
           title="LANGUAGES"
-          skills={languageSkills}
-          physics={physicsRef.current}
+          skills={LANGUAGE_SKILLS}
+          physics={physics}
           onSpawn={handleSpawn}
         />
 
         <SkillColumn
           centerX={dynamicSections.tools.x}
-          ballX={ballX}
           title="DEVELOPER TOOLS"
-          skills={toolSkills}
-          physics={physicsRef.current}
+          skills={TOOL_SKILLS}
+          physics={physics}
           onSpawn={handleSpawn}
         />
 
         <SkillColumn
           centerX={dynamicSections.frameworks.x}
-          ballX={ballX}
           title="FRAMEWORKS"
-          skills={frameworkSkills}
-          physics={physicsRef.current}
+          skills={FRAMEWORK_SKILLS}
+          physics={physics}
           onSpawn={handleSpawn}
           showArrow={false}
         />
 
         <Contact
           centerX={dynamicSections.contact.x}
-          ballX={ballX}
-          ballY={ballY}
-          cameraX={cameraX}
-          viewportCenterX={viewportCenterX}
-          onBoundsChange={handleCardBounds}
+          onBoundsChange={handleColliderBounds}
         />
 
-        <Thanks
-          centerX={dynamicSections.thanks.x}
-          ballX={ballX}
-        />
+        <Thanks centerX={dynamicSections.thanks.x} />
       </div>
 
       <div
@@ -465,7 +437,7 @@ const WorldCanvas: React.FC = () => {
       />
 
       {/* Block masses - using direct DOM manipulation for smooth 60fps animation */}
-      {physicsRef.current?.blocks.map((block) => (
+      {physics.blocks.map((block) => (
         <MassBlock
           key={block.id}
           entity={block}
@@ -481,9 +453,8 @@ const WorldCanvas: React.FC = () => {
 
       {/* Ball */}
       <Ball
-        physics={physicsRef.current}
+        physics={physics}
         onLaunch={handleLaunch}
-        isLaunching={isLaunching}
         ballRef={ballRef}
       />
     </div>

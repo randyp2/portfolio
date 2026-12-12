@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Arrow from "./Arrow";
 import { SimplePhysics } from "../physics/SimplePhysics";
 import { BALL_RADIUS, MAX_LAUNCH_SPEED } from "../typesConstants";
@@ -8,7 +8,6 @@ import { useWorldStore } from "../state/useWorldStore";
 interface BallProps {
   physics: SimplePhysics;
   onLaunch: (vx: number, vy: number) => void;
-  isLaunching: boolean;
   ballRef: React.RefObject<HTMLDivElement | null>;
   isScrolling?: boolean;
 }
@@ -16,7 +15,6 @@ interface BallProps {
 const Ball: React.FC<BallProps> = ({
   physics,
   onLaunch,
-  isLaunching,
   ballRef,
   isScrolling = false,
 }) => {
@@ -25,6 +23,9 @@ const Ball: React.FC<BallProps> = ({
     useState(false);
   const [dragStartPos, setDragStartPos] = useState({ x: 0, y: 0 });
   const [currentMouse, setCurrentMouse] = useState({ x: 0, y: 0 });
+  // Brief glow after launch; local so it does not re-render the world
+  const [isLaunching, setIsLaunching] = useState(false);
+  const launchTimeoutRef = useRef<number>(0);
   const isLightboxOpen = useWorldStore((state) => state.isLightboxOpen);
 
 
@@ -67,6 +68,12 @@ const Ball: React.FC<BallProps> = ({
 
     onLaunch(vx, vy);
     setIsDragging(false);
+
+    setIsLaunching(true);
+    window.clearTimeout(launchTimeoutRef.current);
+    launchTimeoutRef.current = window.setTimeout(() => {
+      setIsLaunching(false);
+    }, 400);
   }, [isDragging, dragStartPos, currentMouse, onLaunch]);
 
   // Sound effect on collision (muted when scrolling)
@@ -107,6 +114,8 @@ const Ball: React.FC<BallProps> = ({
       physics.onCollision = undefined;
     };
   }, [physics, isScrolling]);
+
+  useEffect(() => () => window.clearTimeout(launchTimeoutRef.current), []);
 
   // Attach/detach global pointer move/up listeners when dragging
   useEffect(() => {

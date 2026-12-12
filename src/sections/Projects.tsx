@@ -1,9 +1,11 @@
 import { motion } from "framer-motion";
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useLayoutEffect, useRef, useState } from "react";
 import {
-  FADE_RADIUS,
-  type COLLIDERES_RECT,
-} from "../typesConstants";
+  useColliderBounds,
+  type ColliderBoundsHandler,
+} from "../hooks/useColliderBounds";
+import { useRangeOpacity } from "../hooks/useWorldFocus";
+import { useWorldStore } from "../state/useWorldStore";
 import { AnimatedFolder } from "../components/ui/3d-folder";
 import {
   LEARNING_PROJECTS,
@@ -14,22 +16,19 @@ import { ChevronRight } from "lucide-react";
 
 interface ProjectsProps {
   centerX: number;
-  ballX: number;
-  cameraX: number;
-  viewportCenterX: number;
-  lastColliderHit: {
-    title: string;
-    sequence: number;
-  } | null;
-  onBoundsChange?: (bounds: COLLIDERES_RECT) => void;
+  onBoundsChange?: ColliderBoundsHandler;
 }
+
+/** Hit sequence for one collider; undefined until that collider is struck. */
+const useColliderHitSequence = (title: string): number | undefined =>
+  useWorldStore((state) =>
+    state.lastColliderHit?.title === title
+      ? state.lastColliderHit.sequence
+      : undefined,
+  );
 
 const Projects: React.FC<ProjectsProps> = ({
   centerX,
-  ballX,
-  cameraX,
-  viewportCenterX,
-  lastColliderHit,
   onBoundsChange,
 }) => {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -52,60 +51,37 @@ const Projects: React.FC<ProjectsProps> = ({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Collision detection for all folders
-  useEffect(() => {
-    const checkAndReportBounds = (
-      folderRef: React.RefObject<HTMLDivElement | null>,
-      title: string,
-    ) => {
-      if (!folderRef.current) return;
-
-      const rect = folderRef.current.getBoundingClientRect();
-
-      // Convert folder screen position to world coordinates for X
-      const worldLeft = cameraX - viewportCenterX + rect.left;
-      const worldRight = cameraX - viewportCenterX + rect.right;
-
-      // Report actual bounds for physics collision (ball bouncing)
-      onBoundsChange?.({
-        title,
-        x1: worldLeft,
-        x2: worldRight,
-        y1: rect.top,
-        y2: rect.bottom,
-      });
-    };
-
-    checkAndReportBounds(
-      folder1Ref,
-      "Projects-Personal",
-    );
-    checkAndReportBounds(
-      folder2Ref,
-      "Projects-Work",
-    );
-    checkAndReportBounds(
-      folder3Ref,
-      "Projects-Learning",
-    );
-  }, [
-    ballX,
-    cameraX,
-    viewportCenterX,
+  // Folder bounds feed the physics colliders the ball bounces off
+  const measurePersonal = useColliderBounds(
+    folder1Ref,
+    "Projects-Personal",
     onBoundsChange,
-  ]);
+    centerX,
+  );
+  const measureWork = useColliderBounds(
+    folder2Ref,
+    "Projects-Work",
+    onBoundsChange,
+    centerX,
+  );
+  const measureLearning = useColliderBounds(
+    folder3Ref,
+    "Projects-Learning",
+    onBoundsChange,
+    centerX,
+  );
+  // The section's fade scale moves the folders, so re-measure once it settles
+  const measureFolders = useCallback(() => {
+    measurePersonal();
+    measureWork();
+    measureLearning();
+  }, [measurePersonal, measureWork, measureLearning]);
 
-  const leftEdge = centerX;
-  const rightEdge = centerX + sectionWidth - 1200;
+  const personalHit = useColliderHitSequence("Projects-Personal");
+  const workHit = useColliderHitSequence("Projects-Work");
+  const learningHit = useColliderHitSequence("Projects-Learning");
 
-  let opacity = 1;
-  if (ballX < leftEdge) {
-    const diff = leftEdge - ballX;
-    opacity = Math.max(0, 1 - diff / FADE_RADIUS);
-  } else if (ballX > rightEdge) {
-    const diff = ballX - rightEdge;
-    opacity = Math.max(0, 1 - diff / FADE_RADIUS);
-  }
+  const opacity = useRangeOpacity(centerX, centerX + sectionWidth - 1200);
   const scale: number = 0.96 + 0.04 * opacity;
 
   return (
@@ -128,37 +104,26 @@ const Projects: React.FC<ProjectsProps> = ({
         damping: 20,
         mass: 0.5,
       }}
+      onAnimationComplete={measureFolders}
     >
       <AnimatedFolder
         ref={folder1Ref}
         title="Personal"
-        collisionTrigger={
-          lastColliderHit?.title === "Projects-Personal"
-            ? lastColliderHit.sequence
-            : undefined
-        }
+        collisionTrigger={personalHit}
         projects={PERSONAL_PROJECTS}
       />
 
       <AnimatedFolder
         ref={folder2Ref}
         title="Work"
-        collisionTrigger={
-          lastColliderHit?.title === "Projects-Work"
-            ? lastColliderHit.sequence
-            : undefined
-        }
+        collisionTrigger={workHit}
         projects={WORK_PROJECTS}
       />
 
       <AnimatedFolder
         ref={folder3Ref}
         title="Learning"
-        collisionTrigger={
-          lastColliderHit?.title === "Projects-Learning"
-            ? lastColliderHit.sequence
-            : undefined
-        }
+        collisionTrigger={learningHit}
         projects={LEARNING_PROJECTS}
       />
 

@@ -60,10 +60,3 @@ export interface BallCoordinates {
 
 // export type SectionId = keyof typeof SECTION_X;
 
-export type COLLIDERES_RECT = {
-  title: string;
-  x1: number;
-  x2: number;
-  y1: number;
-  y2: number;
-};

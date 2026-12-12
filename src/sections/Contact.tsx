@@ -2,25 +2,22 @@ import { motion } from "framer-motion";
 import { Check, Copy, Download, ExternalLink, Mail } from "lucide-react";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ResumePreview from "../components/ResumePreview";
+import {
+  useColliderBounds,
+  type ColliderBoundsHandler,
+} from "../hooks/useColliderBounds";
+import { useRangeOpacity } from "../hooks/useWorldFocus";
 import { RESUME_URL } from "../lib/resume";
-import { FADE_RADIUS, type COLLIDERES_RECT } from "../typesConstants";
 
 interface ContactProps {
   centerX: number;
-  ballX: number;
-  ballY?: number;
-  cameraX: number;
-  viewportCenterX: number;
-  onBoundsChange?: (bounds: COLLIDERES_RECT) => void;
+  onBoundsChange?: ColliderBoundsHandler;
 }
 
 const CONTACT_EMAIL = "rpahang2@gmail.com";
 
 const Contact: React.FC<ContactProps> = ({
   centerX,
-  ballX,
-  cameraX,
-  viewportCenterX,
   onBoundsChange,
 }) => {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -41,21 +38,12 @@ const Contact: React.FC<ContactProps> = ({
     return () => window.removeEventListener("resize", measureSection);
   }, []);
 
-  useEffect(() => {
-    if (!resumePreviewRef.current || !onBoundsChange) return;
-
-    const rect = resumePreviewRef.current.getBoundingClientRect();
-    const worldLeft = cameraX - viewportCenterX + rect.left;
-    const worldRight = cameraX - viewportCenterX + rect.right;
-
-    onBoundsChange({
-      title: "Contact-Resume",
-      x1: worldLeft,
-      x2: worldRight,
-      y1: rect.top,
-      y2: rect.bottom,
-    });
-  }, [ballX, cameraX, viewportCenterX, onBoundsChange]);
+  const measureResume = useColliderBounds(
+    resumePreviewRef,
+    "Contact-Resume",
+    onBoundsChange,
+    centerX,
+  );
 
   useEffect(
     () => () => {
@@ -66,15 +54,7 @@ const Contact: React.FC<ContactProps> = ({
     [],
   );
 
-  const leftEdge = centerX;
-  const rightEdge = centerX + sectionWidth - 600;
-
-  let opacity = 1;
-  if (ballX < leftEdge) {
-    opacity = Math.max(0, 1 - (leftEdge - ballX) / FADE_RADIUS);
-  } else if (ballX > rightEdge) {
-    opacity = Math.max(0, 1 - (ballX - rightEdge) / FADE_RADIUS);
-  }
+  const opacity = useRangeOpacity(centerX, centerX + sectionWidth - 600);
 
   const handleCopyEmail = async () => {
     try {
@@ -111,6 +91,7 @@ const Contact: React.FC<ContactProps> = ({
         damping: 20,
         mass: 0.5,
       }}
+      onAnimationComplete={measureResume}
     >
       <div className="contact-layout">
         <motion.div

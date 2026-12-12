@@ -1,14 +1,13 @@
 import { motion } from "framer-motion";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { FADE_RADIUS } from "../typesConstants";
+import { useRangeOpacity } from "../hooks/useWorldFocus";
 import type { SimplePhysics } from "../physics/SimplePhysics";
 import { ChevronRight } from "lucide-react";
 
 interface SkillColumnProps {
   centerX: number;
-  ballX: number;
   title: string;
-  skills: string[];
+  skills: readonly string[];
   physics: SimplePhysics | null;
   onSpawn: () => void;
   showArrow?: boolean;
@@ -40,7 +39,6 @@ const SKILL_DISPLAY_NAMES: Readonly<Record<string, string>> = {
 
 const SkillColumn: React.FC<SkillColumnProps> = ({
   centerX,
-  ballX,
   title,
   skills,
   physics,
@@ -64,17 +62,7 @@ const SkillColumn: React.FC<SkillColumnProps> = ({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const leftEdge = centerX;
-  const rightEdge = centerX + sectionWidth - 600;
-
-  let opacity = 1;
-  if (ballX < leftEdge) {
-    const diff = leftEdge - ballX;
-    opacity = Math.max(0, 1 - diff / FADE_RADIUS);
-  } else if (ballX > rightEdge) {
-    const diff = ballX - rightEdge;
-    opacity = Math.max(0, 1 - diff / FADE_RADIUS);
-  }
+  const opacity = useRangeOpacity(centerX, centerX + sectionWidth - 600);
   const scale: number = 0.96 + 0.04 * opacity;
 
   // Spawn blocks when opacity > 0.5 and physics is ready

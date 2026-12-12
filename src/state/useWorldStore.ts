@@ -1,12 +1,19 @@
 import { create } from "zustand";
 import { type SectionId } from "../typesConstants";
 
+/** Latest collider impact; `sequence` increments so repeat hits on one collider still notify. */
+export interface ColliderHit {
+    title: string;
+    sequence: number;
+}
+
 interface WorldState {
     ballX: number;
     ballY: number;
     cameraX: number;
     isJumping: boolean;
     isLightboxOpen: boolean;
+    lastColliderHit: ColliderHit | null;
     sections: Record<SectionId, { x: number }>;
 
     // Actions
@@ -14,6 +21,7 @@ interface WorldState {
     setCameraX: (x: number) => void;
     setSections: (sections: Record<SectionId, { x: number }>) => void;
     setLightboxOpen: (isOpen: boolean) => void;
+    recordColliderHit: (title: string) => void;
     reset: () => void;
     jumpTo: (section: SectionId) => void;
 }
@@ -24,6 +32,7 @@ export const useWorldStore = create<WorldState>((set, get) => ({
     cameraX: 0,
     isJumping: false,
     isLightboxOpen: false,
+    lastColliderHit: null,
     sections: {
         intro: { x: 0 },
         about: { x: 0 },
@@ -43,6 +52,12 @@ export const useWorldStore = create<WorldState>((set, get) => ({
     setCameraX: (x) => set({ cameraX: x }),
     setSections: (sections: Record<SectionId, { x: number }>) => set({ sections }),
     setLightboxOpen: (isOpen: boolean) => set({ isLightboxOpen: isOpen }),
+    recordColliderHit: (title: string) => set((state) => ({
+        lastColliderHit: {
+            title,
+            sequence: (state.lastColliderHit?.sequence ?? 0) + 1,
+        },
+    })),
     reset: () => set({ ballX: 0, ballY: window.innerHeight - 100, cameraX: 0, isJumping: true }),
     jumpTo: (section) => {
         const { sections } = get(); // Get sections of current state

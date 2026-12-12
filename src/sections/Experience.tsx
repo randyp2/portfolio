@@ -10,16 +10,15 @@ import journeyCharacterSprintASrc from "../assets/journey-character-sprint-a.png
 import journeyCharacterSprintBSrc from "../assets/journey-character-sprint-b.png";
 import { ExperienceCheckpoint } from "../components/ExperiencePath";
 import { EXPERIENCE_PATH } from "../content/experience";
+import { useRangeOpacity, useWorldFocus } from "../hooks/useWorldFocus";
 import { useWorldStore } from "../state/useWorldStore";
 import {
   EXPERIENCE_SECTION_IDS,
-  FADE_RADIUS,
   type BallCoordinates,
 } from "../typesConstants";
 
 interface ExperienceProps {
   ballPositionRef: React.RefObject<BallCoordinates>;
-  ballX: number;
   centerX: number;
   viewportWidth: number;
 }
@@ -72,29 +71,12 @@ const buildJourneyPath = (checkpointCount: number): string => {
   return path;
 };
 
-const getCheckpointOpacity = (
-  ballX: number,
+/** Fade for the viewport-wide checkpoint starting at checkpointStartX. */
+const useCheckpointOpacity = (
   checkpointStartX: number,
   viewportWidth: number,
-): number => {
-  const checkpointEndX = checkpointStartX + viewportWidth;
-
-  if (ballX < checkpointStartX) {
-    return Math.max(
-      0,
-      1 - (checkpointStartX - ballX) / FADE_RADIUS,
-    );
-  }
-
-  if (ballX > checkpointEndX) {
-    return Math.max(
-      0,
-      1 - (ballX - checkpointEndX) / FADE_RADIUS,
-    );
-  }
-
-  return 1;
-};
+): number =>
+  useRangeOpacity(checkpointStartX, checkpointStartX + viewportWidth);
 
 interface ExperienceJourneyCharacterProps {
   ballPositionRef: React.RefObject<BallCoordinates>;
@@ -384,12 +366,57 @@ const ExperienceJourneyCharacter: React.FC<
   );
 };
 
+interface JourneyCheckpointProps {
+  centerX: number;
+  children: React.ReactNode;
+  index: number;
+  viewportWidth: number;
+}
+
+/**
+ * One checkpoint slot. Split out so each slot subscribes to its own fade and
+ * only re-renders while the focus is near it.
+ */
+const JourneyCheckpoint: React.FC<JourneyCheckpointProps> = ({
+  centerX,
+  children,
+  index,
+  viewportWidth,
+}) => {
+  const opacity = useCheckpointOpacity(
+    centerX + index * viewportWidth,
+    viewportWidth,
+  );
+
+  return (
+    <motion.li
+      className="experience-journey-checkpoint"
+      style={{
+        left: `${index * viewportWidth}px`,
+        width: `${viewportWidth}px`,
+        "--experience-checkpoint-y": `${getCheckpointY(index)}%`,
+      } as React.CSSProperties}
+      animate={{
+        opacity,
+        scale: 0.96 + opacity * 0.04,
+      }}
+      transition={{
+        damping: 20,
+        mass: 0.5,
+        stiffness: 100,
+        type: "spring",
+      }}
+    >
+      {children}
+    </motion.li>
+  );
+};
+
 /**
  * Spans five viewport-wide experience checkpoints across the desktop world.
  */
 const Experience: React.FC<ExperienceProps> = ({
   ballPositionRef,
-  ballX,
   centerX,
   viewportWidth,
 }) => {
@@ -409,10 +436,10 @@ const Experience: React.FC<ExperienceProps> = ({
   const journeyStartX = centerX - viewportWidth / 2;
   const journeyEndX =
     centerX + journeyWidth - viewportWidth / 2;
-  const isJourneyActive =
-    ballX >= journeyStartX && ballX <= journeyEndX;
-  const firstCheckpointOpacity = getCheckpointOpacity(
-    ballX,
+  const isJourneyActive = useWorldFocus(
+    (focusX) => focusX >= journeyStartX && focusX <= journeyEndX,
+  );
+  const firstCheckpointOpacity = useCheckpointOpacity(
     centerX,
     viewportWidth,
   );
@@ -493,46 +520,23 @@ const Experience: React.FC<ExperienceProps> = ({
       </svg>
 
       <ol className="experience-journey-checkpoints">
-        {EXPERIENCE_PATH.map((item, index) => {
-          const checkpointStartX =
-            centerX + index * viewportWidth;
-          const opacity = getCheckpointOpacity(
-            ballX,
-            checkpointStartX,
-            viewportWidth,
-          );
-
-          return (
-            <motion.li
-              key={`${item.organization}-${item.role}`}
-              className="experience-journey-checkpoint"
-              style={{
-                left: `${index * viewportWidth}px`,
-                width: `${viewportWidth}px`,
-                "--experience-checkpoint-y": `${getCheckpointY(index)}%`,
-              } as React.CSSProperties}
-              animate={{
-                opacity,
-                scale: 0.96 + opacity * 0.04,
-              }}
-              transition={{
-                damping: 20,
-                mass: 0.5,
-                stiffness: 100,
-                type: "spring",
-              }}
-            >
-              <ExperienceCheckpoint
-                expanded={expandedIndexes.has(index)}
-                index={index}
-                item={item}
-                onSelect={() => openCheckpoint(index)}
-                onToggle={() => toggleCheckpoint(index)}
-                total={EXPERIENCE_PATH.length}
-              />
-            </motion.li>
-          );
-        })}
+        {EXPERIENCE_PATH.map((item, index) => (
+          <JourneyCheckpoint
+            key={`${item.organization}-${item.role}`}
+            centerX={centerX}
+            index={index}
+            viewportWidth={viewportWidth}
+          >
+            <ExperienceCheckpoint
+              expanded={expandedIndexes.has(index)}
+              index={index}
+              item={item}
+              onSelect={() => openCheckpoint(index)}
+              onToggle={() => toggleCheckpoint(index)}
+              total={EXPERIENCE_PATH.length}
+            />
+          </JourneyCheckpoint>
+        ))}
       </ol>
     </section>
   );
