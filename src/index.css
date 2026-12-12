@@ -425,11 +425,6 @@
   pointer-events: none;
 }
 
-.ball-tutorial-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
 /* Footer minimap: ticks = sections, bracket = camera view, dot = ball */
 .world-progress {
   display: flex;
@@ -437,7 +432,6 @@
   align-items: center;
   gap: 0.9rem;
   min-width: 0;
-  max-width: 34rem;
 }
 
 .world-progress-path,
@@ -467,8 +461,69 @@
   border-top: 1px dashed var(--terminal-line-strong);
 }
 
+/* Full-rail hit area: click to glide, drag to scrub */
+.world-progress-scrubber {
+  position: absolute;
+  inset: -0.4rem 0;
+  z-index: 1;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.world-progress-scrubber:focus-visible {
+  outline: 1px dashed var(--terminal-green);
+  outline-offset: 2px;
+}
+
+.world-progress-rail[data-scrubbing="true"] .world-progress-scrubber {
+  cursor: grabbing;
+}
+
+.world-progress-rail[data-scrubbing="true"] .world-progress-view {
+  border-color: var(--terminal-green-bright);
+  background: color-mix(in srgb, var(--terminal-green-bright) 22%, transparent);
+}
+
+/* Hover marker: where a click would take the camera */
+.world-progress-ghost {
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.world-progress-ghost::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 1px;
+  height: 0.85rem;
+  background: var(--terminal-muted);
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.world-progress-ghost::after {
+  position: absolute;
+  bottom: calc(100% + 0.35rem);
+  left: 0;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--terminal-line);
+  background: var(--terminal-ink);
+  color: var(--terminal-muted);
+  content: attr(data-label);
+  text-transform: none;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.world-progress-scrubber:hover ~ .world-progress-ghost,
+.world-progress-rail[data-scrubbing="true"] .world-progress-ghost {
+  opacity: 1;
+}
+
 .world-progress-tick {
   position: absolute;
+  z-index: 3;
   top: 50%;
   width: 0.9rem;
   height: 1.25rem;
@@ -560,6 +615,11 @@
   }
 }
 
+.ball-tutorial-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
   padding: 2rem;
   place-items: center;
   background: color-mix(in srgb, var(--terminal-ink) 68%, transparent);

@@ -110,6 +110,8 @@ const WorldCanvas: React.FC = () => {
   const panTargetXRef = useRef<number>(0);
   const lastPanAtRef = useRef<number>(0);
   const maxCameraXRef = useRef<number>(0);
+  // True while a pan source (rail drag) is held; blocks the hand-back to the ball
+  const isPanHeldRef = useRef<boolean>(false);
   const lastStoreUpdateRef = useRef<number>(0);
   // Colliders in physics coordinates, kept so a rebuilt engine can be re-seeded
   const collidersRef = useRef<Map<string, ColliderRect>>(new Map());
@@ -233,6 +235,7 @@ const WorldCanvas: React.FC = () => {
         // dragging the camera all the way back to it.
         if (
           cameraModeRef.current === "pan" &&
+          !isPanHeldRef.current &&
           now - lastPanAtRef.current > PAN_SETTLE_MS
         ) {
           const isBallInView =
@@ -324,12 +327,34 @@ const WorldCanvas: React.FC = () => {
   }, [dynamicSections, setSections]);
 
   /**
-   * @brief When a navbar jump lands in the store, move the physics ball there.
+   * @brief Point the pan camera at a world x. The first pan starts from
+   * wherever the camera is, so taking control never jumps.
+   */
+  const panCameraTo = useCallback((targetX: number) => {
+    if (cameraModeRef.current === "follow") {
+      cameraModeRef.current = "pan";
+      panTargetXRef.current = cameraXRef.current;
+    }
+    panTargetXRef.current = Math.max(
+      0,
+      Math.min(targetX, maxCameraXRef.current),
+    );
+    lastPanAtRef.current = performance.now();
+  }, []);
+
+  /**
+   * @brief Apply store-driven camera commands: navbar jumps move the physics
+   * ball, pan requests (footer rail) move the pan camera.
    * Subscribes outside React so per-tick position updates never re-render.
    */
   useEffect(
     () =>
       useWorldStore.subscribe((state, previous) => {
+        if (state.panRequest && state.panRequest !== previous.panRequest) {
+          isPanHeldRef.current = state.panRequest.isHeld;
+          panCameraTo(state.panRequest.x);
+        }
+
         const isNewJump =
           state.isJumping &&
           (!previous.isJumping ||
@@ -340,7 +365,7 @@ const WorldCanvas: React.FC = () => {
           physicsRef.current?.setPosition(state.ballX, state.ballY);
         }
       }),
-    [],
+    [panCameraTo],
   );
 
   /**
@@ -389,24 +414,21 @@ const WorldCanvas: React.FC = () => {
    */
   const handleLaunch = useCallback((vx: number, vy: number) => {
     cameraModeRef.current = "follow";
+    isPanHeldRef.current = false;
     physicsRef.current?.setVelocity(vx, vy);
   }, []);
 
-  /**
-   * @brief Pan the camera from wheel/keyboard input. The first pan starts
-   * from wherever the camera is, so taking control never jumps.
-   */
-  const handlePan = useCallback((deltaPx: number) => {
-    if (cameraModeRef.current === "follow") {
-      cameraModeRef.current = "pan";
-      panTargetXRef.current = cameraXRef.current;
-    }
-    panTargetXRef.current = Math.max(
-      0,
-      Math.min(panTargetXRef.current + deltaPx, maxCameraXRef.current),
-    );
-    lastPanAtRef.current = performance.now();
-  }, []);
+  /** @brief Pan the camera by a relative amount from wheel/keyboard input. */
+  const handlePan = useCallback(
+    (deltaPx: number) => {
+      const fromX =
+        cameraModeRef.current === "pan"
+          ? panTargetXRef.current
+          : cameraXRef.current;
+      panCameraTo(fromX + deltaPx);
+    },
+    [panCameraTo],
+  );
 
   useWorldPan(handlePan);
 

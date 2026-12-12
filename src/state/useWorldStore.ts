@@ -1,10 +1,20 @@
 import { create } from "zustand";
-import { type SectionId } from "../typesConstants";
+import { calculateBallLaunch, type BallLaunch } from "../physics/ballLaunch";
+import { type BallCoordinates, type SectionId } from "../typesConstants";
 
 /** Latest collider impact; `sequence` increments so repeat hits on one collider still notify. */
 export interface ColliderHit {
     title: string;
     sequence: number;
+}
+
+/**
+ * Camera pan requested by UI outside the world, such as the footer rail.
+ * `isHeld` keeps the camera from handing back to the ball until released.
+ */
+export interface PanRequest {
+    x: number;
+    isHeld: boolean;
 }
 
 interface WorldState {
@@ -15,7 +25,9 @@ interface WorldState {
     focusX: number;
     isJumping: boolean;
     isLightboxOpen: boolean;
+    ballLaunch: BallLaunch | null;
     lastColliderHit: ColliderHit | null;
+    panRequest: PanRequest | null;
     sections: Record<SectionId, { x: number }>;
 
     // Actions
@@ -24,7 +36,9 @@ interface WorldState {
     setFocusX: (x: number) => void;
     setSections: (sections: Record<SectionId, { x: number }>) => void;
     setLightboxOpen: (isOpen: boolean) => void;
+    setBallPull: (offset: BallCoordinates | null) => void;
     recordColliderHit: (title: string) => void;
+    requestPan: (x: number, isHeld: boolean) => void;
     reset: () => void;
     jumpTo: (section: SectionId) => void;
 }
@@ -36,7 +50,9 @@ export const useWorldStore = create<WorldState>((set, get) => ({
     focusX: 100,
     isJumping: false,
     isLightboxOpen: false,
+    ballLaunch: null,
     lastColliderHit: null,
+    panRequest: null,
     sections: {
         intro: { x: 0 },
         about: { x: 0 },
@@ -57,6 +73,11 @@ export const useWorldStore = create<WorldState>((set, get) => ({
     setFocusX: (x) => set({ focusX: x }),
     setSections: (sections: Record<SectionId, { x: number }>) => set({ sections }),
     setLightboxOpen: (isOpen: boolean) => set({ isLightboxOpen: isOpen }),
+    setBallPull: (offset) => {
+        const ballLaunch = offset && (offset.x || offset.y) ? calculateBallLaunch(offset) : null;
+        if (ballLaunch || get().ballLaunch) set({ ballLaunch });
+    },
+    requestPan: (x: number, isHeld: boolean) => set({ panRequest: { x, isHeld } }),
     recordColliderHit: (title: string) => set((state) => ({
         lastColliderHit: {
             title,
