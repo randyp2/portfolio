@@ -25,41 +25,42 @@
 }
 
 :root {
-  --terminal-black: #000000;
-  --terminal-ink: #000900;
-  --terminal-surface: #001d00;
-  --terminal-surface-raised: #002300;
-  --terminal-green: #2ed465;
-  --terminal-green-bright: #6be28f;
-  --terminal-text: #b6e6c2;
-  --terminal-muted: #5a9569;
-  --terminal-line: rgba(46, 212, 101, 0.28);
-  --terminal-line-strong: rgba(46, 212, 101, 0.62);
-  --terminal-glow: rgba(46, 212, 101, 0.2);
+  --terminal-black: #1a1b26;
+  --terminal-ink: #16161e;
+  --terminal-surface: #24283b;
+  --terminal-surface-raised: #292e42;
+  /* The desktop world shares these legacy terminal token names. */
+  --terminal-green: #7aa2f7;
+  --terminal-green-bright: #bb9af7;
+  --terminal-text: #c0caf5;
+  --terminal-muted: #9aa5ce;
+  --terminal-line: color-mix(in srgb, var(--terminal-green) 28%, transparent);
+  --terminal-line-strong: color-mix(in srgb, var(--terminal-green) 62%, transparent);
+  --terminal-glow: color-mix(in srgb, var(--terminal-green) 20%, transparent);
 
   --background: var(--terminal-black);
   --foreground: var(--terminal-text);
   --card: var(--terminal-ink);
   --card-foreground: var(--terminal-text);
-  --popover: #000d00;
+  --popover: var(--terminal-ink);
   --popover-foreground: var(--terminal-text);
   --primary: var(--terminal-green);
   --primary-foreground: var(--terminal-black);
   --secondary: var(--terminal-surface);
   --secondary-foreground: var(--terminal-green-bright);
-  --muted: #001200;
+  --muted: var(--terminal-surface);
   --muted-foreground: var(--terminal-muted);
   --accent: var(--terminal-green);
   --accent-foreground: var(--terminal-black);
-  --destructive: #4d1010;
-  --destructive-foreground: #ff9f9f;
+  --destructive: #46243a;
+  --destructive-foreground: #f7768e;
   --border: var(--terminal-line);
-  --input: #001500;
+  --input: var(--terminal-surface-raised);
   --ring: var(--terminal-green);
   --radius: 0.125rem;
-  --folder-back: #001400;
-  --folder-front: #002307;
-  --folder-tab: #003b11;
+  --folder-back: var(--terminal-ink);
+  --folder-front: var(--terminal-surface);
+  --folder-tab: #3b4261;
   --font-terminal: "SFMono-Regular", "Cascadia Code", "Roboto Mono",
     "Liberation Mono", Menlo, Consolas, monospace;
   --font-pixel: "Pixelify Sans", var(--font-terminal);
@@ -85,12 +86,16 @@
     border: 1px solid var(--terminal-line);
     border-radius: 2px;
     background:
-      linear-gradient(180deg, rgba(0, 29, 0, 0.78), rgba(0, 7, 0, 0.94)),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--terminal-surface) 78%, transparent),
+        color-mix(in srgb, var(--terminal-ink) 94%, transparent)
+      ),
       var(--terminal-black);
     box-shadow:
       0 0 0 1px rgba(0, 0, 0, 0.9),
-      0 0 28px rgba(46, 212, 101, 0.08),
-      inset 0 1px 0 rgba(107, 226, 143, 0.08);
+      0 0 28px color-mix(in srgb, var(--terminal-green) 8%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--terminal-green-bright) 8%, transparent);
   }
 
   .terminal-titlebar {
@@ -100,7 +105,7 @@
     gap: 0.55rem;
     padding: 0 0.8rem;
     border-bottom: 1px solid var(--terminal-line);
-    background: rgba(0, 29, 0, 0.88);
+    background: color-mix(in srgb, var(--terminal-surface) 88%, transparent);
     color: var(--terminal-muted);
     font-size: 0.68rem;
     letter-spacing: 0.12em;
@@ -137,7 +142,7 @@
   .terminal-button {
     border: 1px solid var(--terminal-line);
     border-radius: 2px;
-    background: rgba(0, 29, 0, 0.58);
+    background: color-mix(in srgb, var(--terminal-surface) 58%, transparent);
     color: var(--terminal-text);
     transition:
       color 160ms ease,
@@ -153,7 +158,7 @@
     color: var(--terminal-green-bright);
     box-shadow:
       0 0 18px var(--terminal-glow),
-      inset 0 0 16px rgba(46, 212, 101, 0.05);
+      inset 0 0 16px color-mix(in srgb, var(--terminal-green) 5%, transparent);
   }
 
   .terminal-cursor {
@@ -557,7 +562,7 @@
 
   padding: 2rem;
   place-items: center;
-  background: rgba(0, 5, 0, 0.68);
+  background: color-mix(in srgb, var(--terminal-ink) 68%, transparent);
   backdrop-filter: blur(9px);
 }
 
@@ -565,7 +570,7 @@
   width: min(35rem, calc(100vw - 4rem));
   overflow: hidden;
   border: 1px solid var(--terminal-line-strong);
-  background: rgba(0, 9, 0, 0.98);
+  background: color-mix(in srgb, var(--terminal-ink) 98%, transparent);
   box-shadow: 0 20px 65px rgba(0, 0, 0, 0.72);
 }
 
@@ -643,12 +648,12 @@
   background-image:
     linear-gradient(
       to right,
-      rgba(46, 212, 101, 0.1) 1px,
+      color-mix(in srgb, var(--terminal-green) 10%, transparent) 1px,
       transparent 1px
     ),
     linear-gradient(
       to bottom,
-      rgba(46, 212, 101, 0.1) 1px,
+      color-mix(in srgb, var(--terminal-green) 10%, transparent) 1px,
       transparent 1px
     );
   background-size: 2rem 2rem;
@@ -728,7 +733,7 @@
   border-radius: 50%;
   background: var(--terminal-green);
   box-shadow:
-    0 0 28px rgba(46, 212, 101, 0.72),
+    0 0 28px color-mix(in srgb, var(--terminal-green) 72%, transparent),
     inset 0 0 7px rgba(255, 255, 255, 0.42);
   animation: ball-tutorial-launch 4.8s ease-in-out infinite;
 }
@@ -745,7 +750,7 @@
 .ball-tutorial-pointer svg {
   width: 1.25rem;
   height: 1.25rem;
-  fill: #000900;
+  fill: var(--terminal-ink);
   stroke-width: 1.5;
 }
 
@@ -978,7 +983,7 @@
 .navbar-dropdown,
 .navbar-mobile-menu {
   border-top: 1px solid var(--terminal-line-strong);
-  background: rgba(0, 9, 0, 0.96);
+  background: color-mix(in srgb, var(--terminal-ink) 96%, transparent);
 }
 
 .navbar-dropdown-link {
@@ -1212,8 +1217,8 @@ a:focus-visible {
   letter-spacing: 0;
   white-space: pre;
   text-shadow:
-    0 0 4px rgba(46, 212, 101, 0.7),
-    0 0 14px rgba(46, 212, 101, 0.24);
+    0 0 4px color-mix(in srgb, var(--terminal-green) 40%, transparent),
+    0 0 14px var(--terminal-glow);
   user-select: none;
 }
 
@@ -1722,7 +1727,7 @@ a:focus-visible {
 .about-social-link.is-selected .about-social-link-icon {
   border-color: var(--terminal-green-bright);
   color: var(--terminal-green-bright);
-  box-shadow: 0 0 12px rgba(88, 255, 88, 0.14);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--terminal-green) 14%, transparent);
 }
 
 .about-social-link-region {
@@ -1872,7 +1877,7 @@ a:focus-visible {
   padding: 1.1rem;
   border: 1px solid var(--terminal-line-strong);
   color: var(--terminal-text);
-  background: rgba(0, 29, 0, 0.16);
+  background: color-mix(in srgb, var(--terminal-surface) 16%, transparent);
   animation: github-activity-enter 180ms steps(3, end) both;
   transition:
     border-color 150ms ease,
@@ -1995,7 +2000,7 @@ a:focus-visible {
   min-width: 0;
   padding: 0.45rem;
   border: 1px solid var(--terminal-line);
-  background: rgba(0, 29, 0, 0.12);
+  background: color-mix(in srgb, var(--terminal-surface) 12%, transparent);
   transition:
     border-color 150ms ease,
     transform 150ms ease;
@@ -2043,7 +2048,7 @@ a:focus-visible {
 .youtube-video-frame::after {
   position: absolute;
   inset: 0;
-  border: 1px solid rgba(88, 255, 88, 0.06);
+  border: 1px solid color-mix(in srgb, var(--terminal-green) 6%, transparent);
   content: "";
   pointer-events: none;
 }
@@ -2085,7 +2090,7 @@ a:focus-visible {
   padding: 0.75rem;
   border: 1px solid var(--terminal-line-strong);
   color: var(--terminal-text);
-  background: rgba(0, 29, 0, 0.12);
+  background: color-mix(in srgb, var(--terminal-surface) 12%, transparent);
 }
 
 .linkedin-post-author {
@@ -2168,7 +2173,7 @@ a:focus-visible {
   margin-top: 0.7rem;
   padding: 0.55rem;
   border: 1px solid var(--terminal-line);
-  background: rgba(0, 29, 0, 0.3);
+  background: color-mix(in srgb, var(--terminal-surface) 30%, transparent);
 }
 
 .linkedin-post-award > svg {
@@ -2361,7 +2366,7 @@ a:focus-visible {
   border: 1px solid var(--terminal-line-strong);
   flex-direction: column;
   color: var(--terminal-text);
-  background: rgba(0, 29, 0, 0.14);
+  background: color-mix(in srgb, var(--terminal-surface) 14%, transparent);
   transition:
     border-color 150ms ease,
     color 150ms ease,
@@ -2477,7 +2482,7 @@ a:focus-visible {
   width: 0.45rem;
   height: 0.45rem;
   border: 1px solid var(--terminal-green);
-  background: var(--terminal-green-dark);
+  background: var(--terminal-surface-raised);
 }
 
 .github-repository-date {
@@ -2590,23 +2595,23 @@ a:focus-visible {
 }
 
 .github-activity-day {
-  --github-activity-fill: #001000;
+  --github-activity-fill: var(--terminal-ink);
   width: var(--github-activity-cell);
   height: var(--github-activity-cell);
-  border: 1px solid rgba(46, 212, 101, 0.1);
+  border: 1px solid color-mix(in srgb, var(--terminal-green) 10%, transparent);
   background: var(--github-activity-fill);
 }
 
 .github-activity-day[data-level="1"] {
-  --github-activity-fill: #002d0b;
+  --github-activity-fill: #2f3b5e;
 }
 
 .github-activity-day[data-level="2"] {
-  --github-activity-fill: #07551e;
+  --github-activity-fill: #415581;
 }
 
 .github-activity-day[data-level="3"] {
-  --github-activity-fill: #14843a;
+  --github-activity-fill: #5978bf;
 }
 
 .github-activity-day[data-level="4"] {
@@ -2854,7 +2859,7 @@ a:focus-visible {
   inset: 0;
   background: linear-gradient(
     to top,
-    rgba(0, 0, 0, 0.96) 0 32%,
+    color-mix(in srgb, var(--terminal-black) 96%, transparent) 0 32%,
     transparent 32% 100%
   );
   pointer-events: none;
@@ -3090,12 +3095,12 @@ a:focus-visible {
 
 .skill-physics-block {
   overflow: hidden;
-  border: 1px solid rgba(88, 255, 88, 0.42);
+  border: 1px solid color-mix(in srgb, var(--terminal-green) 42%, transparent);
   border-radius: 1rem;
-  background: rgba(0, 29, 0, 0.96);
+  background: color-mix(in srgb, var(--terminal-surface) 96%, transparent);
   box-shadow:
     0 10px 22px rgba(0, 0, 0, 0.36),
-    inset 0 1px 0 rgba(179, 255, 179, 0.18),
+    inset 0 1px 0 color-mix(in srgb, var(--terminal-green-bright) 18%, transparent),
     inset 0 0 0 1px rgba(0, 0, 0, 0.36);
   backdrop-filter: blur(8px);
   transition:
@@ -3104,10 +3109,10 @@ a:focus-visible {
 }
 
 .skill-physics-block:hover {
-  border-color: rgba(88, 255, 88, 0.72);
+  border-color: color-mix(in srgb, var(--terminal-green) 72%, transparent);
   box-shadow:
     0 12px 26px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 rgba(179, 255, 179, 0.24),
+    inset 0 1px 0 color-mix(in srgb, var(--terminal-green-bright) 24%, transparent),
     inset 0 0 0 1px rgba(0, 0, 0, 0.44);
 }
 
@@ -3129,35 +3134,6 @@ a:focus-visible {
   position: relative;
   overflow: hidden;
   padding: 6rem 1.25rem;
-}
-
-.experience-mobile-climber {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 1;
-  width: clamp(4.75rem, 21vw, 6rem);
-  aspect-ratio: 192 / 406;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.experience-mobile-climber-frame {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  object-fit: contain;
-  opacity: 0;
-}
-
-.experience-mobile-climber[data-frame="a"]
-  .experience-mobile-climber-frame-a,
-.experience-mobile-climber[data-frame="b"]
-  .experience-mobile-climber-frame-b {
-  opacity: 1;
 }
 
 .experience-wave-header {
@@ -3278,7 +3254,7 @@ a:focus-visible {
   height: 0.72rem;
   margin-top: 0.32rem;
   border: 1px solid var(--terminal-green);
-  background: var(--terminal-green-dark);
+  background: var(--terminal-surface-raised);
   transform: rotate(45deg);
 }
 
@@ -3314,7 +3290,7 @@ a:focus-visible {
   padding: 1rem 1.1rem;
   border: 1px solid var(--terminal-green);
   color: var(--terminal-text);
-  background: rgba(0, 18, 0, 0.98);
+  background: color-mix(in srgb, var(--terminal-ink) 98%, transparent);
   box-shadow: 0 0 0 1px var(--terminal-black);
   text-align: left;
   animation: checkpoint-detail-enter 180ms ease-out both;
@@ -3488,7 +3464,7 @@ a:focus-visible {
   padding: 0.4rem 0.5rem;
   border: 1px solid var(--terminal-line);
   color: var(--terminal-muted);
-  background: rgba(0, 0, 0, 0.9);
+  background: color-mix(in srgb, var(--terminal-black) 90%, transparent);
   font-size: 0.7rem;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -3501,7 +3477,7 @@ a:focus-visible {
 
 .experience-flow .react-flow__attribution {
   color: var(--terminal-muted);
-  background: rgba(0, 0, 0, 0.82);
+  background: color-mix(in srgb, var(--terminal-black) 82%, transparent);
   font-size: 0.45rem;
 }
 
@@ -3548,84 +3524,6 @@ a:focus-visible {
   color: var(--terminal-muted);
   font-size: clamp(1.05rem, 1.25vw, 1.45rem);
   line-height: 1.5;
-}
-
-.experience-journey-character-runner {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 2;
-  pointer-events: none;
-  will-change: transform;
-  transition: opacity 180ms ease;
-}
-
-.experience-journey-character-cycle {
-  position: absolute;
-  top: 0;
-  left: 0;
-  animation: experience-character-idle 1.4s steps(2, end)
-    infinite;
-}
-
-.experience-journey-character-runner[data-active="false"]
-  .experience-journey-character-cycle {
-  animation-play-state: paused;
-}
-
-.experience-journey-character {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: block;
-  width: clamp(8.75rem, 21.45vh, 14.3rem);
-  max-width: none;
-  height: clamp(11rem, 27vh, 18rem);
-  image-rendering: pixelated;
-  object-fit: contain;
-  transform: translate(-50%, -98%) scaleX(1);
-  transform-origin: bottom center;
-  user-select: none;
-}
-
-.experience-journey-character-runner[data-direction="left"]
-  .experience-journey-character {
-  transform: translate(-50%, -98%) scaleX(-1);
-}
-
-.experience-journey-character-sprint {
-  opacity: 0;
-}
-
-.experience-journey-character-runner[data-running="true"]
-  .experience-journey-character-cycle {
-  animation: experience-character-run
-    var(--experience-run-cycle-duration, 220ms) steps(2, end)
-    infinite;
-}
-
-.experience-journey-character-runner[data-running="true"]
-  .experience-journey-character-idle {
-  opacity: 0;
-}
-
-.experience-journey-character-runner[data-running="true"]
-  .experience-journey-character-sprint-a {
-  animation: experience-character-sprint-a
-    var(--experience-run-cycle-duration, 220ms) steps(1, end)
-    infinite;
-}
-
-.experience-journey-character-runner[data-running="true"]
-  .experience-journey-character-sprint-b {
-  animation: experience-character-sprint-b
-    var(--experience-run-cycle-duration, 220ms) steps(1, end)
-    infinite;
-}
-
-.experience-journey[data-checkpoint-open="true"]
-  .experience-journey-character-runner {
-  opacity: 0.18;
 }
 
 .experience-journey-route {
@@ -3796,7 +3694,7 @@ a:focus-visible {
   width: clamp(1.1rem, 1.25vw, 1.5rem);
   height: clamp(1.1rem, 1.25vw, 1.5rem);
   border: 2px solid var(--terminal-green);
-  background: var(--terminal-green-dark);
+  background: var(--terminal-surface-raised);
   transform: translateX(-50%) rotate(45deg);
 }
 
@@ -3826,9 +3724,9 @@ a:focus-visible {
   background:
     linear-gradient(
       135deg,
-      rgba(0, 29, 0, 0.98),
-      rgba(0, 8, 0, 0.99) 38%,
-      rgba(0, 0, 0, 0.99)
+      color-mix(in srgb, var(--terminal-surface) 98%, transparent),
+      color-mix(in srgb, var(--terminal-ink) 99%, transparent) 38%,
+      var(--terminal-black)
     );
   box-shadow:
     inset 0 0 0 4px var(--terminal-black),
@@ -3903,7 +3801,7 @@ a:focus-visible {
     var(--experience-card-padding);
   border-bottom: 1px solid var(--terminal-line-strong);
   color: var(--terminal-muted);
-  background: rgba(0, 29, 0, 0.86);
+  background: color-mix(in srgb, var(--terminal-surface) 86%, transparent);
   font-family: var(--font-pixel);
   font-size: clamp(0.75rem, 0.85vw, 1rem);
   letter-spacing: 0.09em;
@@ -4022,7 +3920,7 @@ a:focus-visible {
 .experience-stop-thought-bubble {
   padding: clamp(1rem, 1.5vw, 1.5rem);
   border: 2px solid var(--terminal-line-strong);
-  background: rgba(0, 29, 0, 0.58);
+  background: color-mix(in srgb, var(--terminal-surface) 58%, transparent);
   clip-path: polygon(
     0 0.7rem,
     0.7rem 0,
@@ -4222,7 +4120,7 @@ a:focus-visible {
   max-height: none;
   padding: var(--experience-card-padding);
   overflow: visible;
-  background: rgba(0, 0, 0, 0.94);
+  background: color-mix(in srgb, var(--terminal-black) 94%, transparent);
 }
 
 .experience-mobile-route .experience-stop-meta {
@@ -4268,12 +4166,12 @@ a:focus-visible {
 
 .terminal-app [class*="bg-zinc-950"],
 .terminal-app [class*="bg-zinc-900"] {
-  background-color: rgba(0, 9, 0, 0.96) !important;
+  background-color: color-mix(in srgb, var(--terminal-ink) 96%, transparent) !important;
 }
 
 .terminal-app [class*="bg-zinc-800"],
 .terminal-app [class*="bg-zinc-700"] {
-  background-color: rgba(0, 29, 0, 0.82) !important;
+  background-color: color-mix(in srgb, var(--terminal-surface) 82%, transparent) !important;
 }
 
 .terminal-app [class*="border-zinc-"],
@@ -4382,19 +4280,19 @@ a:focus-visible {
 
 @keyframes github-activity-wave-fill {
   0% {
-    border-color: rgba(46, 212, 101, 0.1);
-    background: #001000;
+    border-color: color-mix(in srgb, var(--terminal-green) 10%, transparent);
+    background: var(--terminal-ink);
     transform: translateY(3px) scale(0.7);
   }
 
   65% {
-    border-color: rgba(88, 255, 88, 0.48);
+    border-color: color-mix(in srgb, var(--terminal-green) 48%, transparent);
     background: var(--github-activity-fill);
     transform: translateY(-1px) scale(1.12);
   }
 
   100% {
-    border-color: rgba(46, 212, 101, 0.1);
+    border-color: color-mix(in srgb, var(--terminal-green) 10%, transparent);
     background: var(--github-activity-fill);
     transform: translateY(0) scale(1);
   }
@@ -4410,68 +4308,20 @@ a:focus-visible {
   }
 }
 
-@keyframes experience-character-idle {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-
-  50% {
-    translate: 0 -3px;
-  }
-}
-
-@keyframes experience-character-run {
-  0%,
-  100% {
-    rotate: -1deg;
-    translate: 0 0;
-  }
-
-  50% {
-    rotate: 1deg;
-    translate: 0 -7px;
-  }
-}
-
-@keyframes experience-character-sprint-a {
-  0%,
-  49.999% {
-    opacity: 1;
-  }
-
-  50%,
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes experience-character-sprint-b {
-  0%,
-  49.999% {
-    opacity: 0;
-  }
-
-  50%,
-  100% {
-    opacity: 1;
-  }
-}
-
 @keyframes ball-first-use-glow {
   0%,
   100% {
     box-shadow:
-      0 0 28px rgba(46, 212, 101, 0.58),
-      0 0 8px rgba(107, 226, 143, 0.72),
+      0 0 28px color-mix(in srgb, var(--terminal-green) 58%, transparent),
+      0 0 8px color-mix(in srgb, var(--terminal-green-bright) 72%, transparent),
       inset 0 0 8px rgba(255, 255, 255, 0.35);
     filter: brightness(1);
   }
 
   50% {
     box-shadow:
-      0 0 76px rgba(46, 212, 101, 0.92),
-      0 0 30px rgba(107, 226, 143, 0.98),
+      0 0 76px color-mix(in srgb, var(--terminal-green) 92%, transparent),
+      0 0 30px color-mix(in srgb, var(--terminal-green-bright) 98%, transparent),
       inset 0 0 12px rgba(255, 255, 255, 0.65);
     filter: brightness(1.28);
   }
@@ -4627,8 +4477,6 @@ a:focus-visible {
   .project-folder-hint-arrow,
   .experience-journey-edge,
   .experience-journey-route > path,
-  .experience-journey-character-cycle,
-    .experience-journey-character,
     .experience-stop-card,
     .experience-stop-expanded,
     .ball-tutorial-pointer,

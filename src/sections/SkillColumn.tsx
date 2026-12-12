@@ -141,7 +141,7 @@ const SkillColumn: React.FC<SkillColumnProps> = ({
             animate={{ x: [0, 10, 0] }}
             transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
             style={{
-              filter: "drop-shadow(0 0 15px rgba(46, 212, 101, 0.55))",
+              filter: "drop-shadow(0 0 15px var(--terminal-line-strong))",
             }}
           >
             <ChevronRight className="h-16 w-16 text-[var(--terminal-green)]" strokeWidth={1.5} />
@@ -149,7 +149,7 @@ const SkillColumn: React.FC<SkillColumnProps> = ({
           <span
             className="text-xs font-semibold uppercase tracking-[0.15em] text-[var(--terminal-muted)]"
             style={{
-              textShadow: "0 0 10px rgba(46, 212, 101, 0.35)",
+              textShadow: "0 0 10px var(--terminal-glow)",
             }}
           >
             next process

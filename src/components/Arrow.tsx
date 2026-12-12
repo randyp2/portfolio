@@ -36,7 +36,7 @@ const Arrow: React.FC<ArrowProps> = ({ startX, startY, endX, endY, isVisible }) 
       }}
     >
       <div
-        className="relative rounded-full bg-[#2ed465] shadow-[0_0_12px_rgba(46,212,101,0.75)]"
+        className="relative rounded-full bg-primary shadow-[0_0_12px_color-mix(in_srgb,var(--primary)_75%,transparent)]"
         style={{
           width: `${length}px`,
           height: "3px",
@@ -47,7 +47,7 @@ const Arrow: React.FC<ArrowProps> = ({ startX, startY, endX, endY, isVisible }) 
           style={{
             width: 0,
             height: 0,
-            borderLeft: "12px solid #2ed465",
+            borderLeft: "12px solid var(--primary)",
             borderTop: "6px solid transparent",
             borderBottom: "6px solid transparent",
           }}

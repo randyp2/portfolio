@@ -146,7 +146,7 @@ const Ball: React.FC<BallProps> = ({
     <>
       <div
         ref={ballRef}
-        className="portfolio-ball absolute cursor-grab select-none rounded-full border border-[#6be28f] bg-[#2ed465] active:cursor-grabbing"
+        className="portfolio-ball absolute cursor-grab select-none rounded-full border border-secondary-foreground bg-primary active:cursor-grabbing"
         data-unused={!hasBeenInteractedWith}
         style={{
           width: `${BALL_RADIUS * 2}px`,
@@ -156,8 +156,8 @@ const Ball: React.FC<BallProps> = ({
           willChange: "transform",
           // NO transform here - animation loop controls it exclusively to prevent ghost image on re-render
           boxShadow: isLaunching
-            ? "0 0 70px rgba(46,212,101,0.8), 0 0 28px rgba(46,212,101,0.95), inset 0 0 10px rgba(255,255,255,0.5)"
-            : "0 0 32px rgba(46,212,101,0.65), 0 0 8px rgba(107,226,143,0.8), inset 0 0 8px rgba(255,255,255,0.35)",
+            ? "0 0 70px color-mix(in srgb, var(--primary) 80%, transparent), 0 0 28px var(--primary), inset 0 0 10px rgba(255,255,255,0.5)"
+            : "0 0 32px color-mix(in srgb, var(--primary) 65%, transparent), 0 0 8px color-mix(in srgb, var(--secondary-foreground) 80%, transparent), inset 0 0 8px rgba(255,255,255,0.35)",
           transition: "box-shadow 0.3s",
         }}
         onPointerDown={handlePointerDown}

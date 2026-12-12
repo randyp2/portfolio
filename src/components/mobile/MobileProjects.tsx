@@ -86,9 +86,9 @@ const MobileProjectCard = ({ project }: MobileProjectCardProps) => {
                   project.status === "Finished" ||
                     project.status === "Current Internship" ||
                     project.status === "1st Place"
-                    ? "border border-[var(--terminal-line-strong)] bg-[#001d00] text-[var(--terminal-green)]"
+                    ? "border border-[var(--terminal-line-strong)] bg-secondary text-primary"
                     : project.status === "In Development"
-                    ? "border border-[var(--terminal-line)] bg-black text-[var(--terminal-muted)]"
+                    ? "border border-[var(--terminal-line)] bg-background text-[var(--terminal-muted)]"
                     : "bg-zinc-500/20 text-zinc-400 border border-zinc-500/30"
                 )}
               >
@@ -194,7 +194,7 @@ const MobileProjectCard = ({ project }: MobileProjectCardProps) => {
                   {project.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="border border-[var(--terminal-line)] bg-[#001d00] px-2 py-0.5 text-xs font-medium text-[var(--terminal-muted)]"
+                      className="border border-[var(--terminal-line)] bg-secondary px-2 py-0.5 text-xs font-medium text-[var(--terminal-muted)]"
                     >
                       {tag}
                     </span>

@@ -392,7 +392,7 @@ function ImageLightbox({
         }}
       >
         <div
-          className={cn("relative overflow-hidden", "bg-black", "ring-1 ring-[#2ed465]/30", "shadow-2xl")}
+          className={cn("relative overflow-hidden", "bg-background", "ring-1 ring-primary/30", "shadow-2xl")}
           style={{
             borderRadius: animationPhase === "initial" && !isClosing ? "8px" : "16px",
             transition: "border-radius 500ms cubic-bezier(0.16, 1, 0.3, 1)",
@@ -563,7 +563,7 @@ function ImageLightbox({
           </div>
 
           <div
-            className={cn("px-6 py-5", "bg-black", "border-t border-zinc-800")}
+            className={cn("px-6 py-5", "bg-background", "border-t border-zinc-800")}
             style={{
               opacity: animationPhase === "complete" && !isClosing ? 1 : 0,
               transform: animationPhase === "complete" && !isClosing ? "translateY(0)" : "translateY(20px)",
@@ -583,7 +583,7 @@ function ImageLightbox({
                         currentProject.status === "Finished" ||
                           currentProject.status === "Current Internship" ||
                           currentProject.status === "1st Place"
-                          ? "bg-green-500/20 text-green-400 border border-green-500/30"
+                          ? "bg-primary/20 text-primary border border-primary/30"
                           : currentProject.status === "In Development"
                           ? "bg-yellow-500/20 text-yellow-400 border border-yellow-500/30"
                           : "bg-zinc-500/20 text-zinc-400 border border-zinc-500/30"
@@ -640,7 +640,7 @@ function ImageLightbox({
                   className={cn(
                     "flex items-center gap-2 px-4 py-2",
                     "text-sm font-medium text-[var(--terminal-green)]",
-                    "bg-black hover:bg-[#001d00]",
+                    "bg-background hover:bg-secondary",
                     "rounded-lg border border-[var(--terminal-line-strong)]",
                     "transition-colors duration-150",
                   )}
@@ -664,7 +664,7 @@ function ImageLightbox({
                     className={cn(
                       "flex items-center gap-2 px-4 py-2",
                       "text-sm font-medium text-[var(--terminal-green)]",
-                      "bg-black hover:bg-[#001d00]",
+                      "bg-background hover:bg-secondary",
                       "rounded-lg border border-[var(--terminal-line-strong)]",
                       "transition-colors duration-150",
                     )}
