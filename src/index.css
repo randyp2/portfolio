@@ -1169,19 +1169,6 @@ a:focus-visible {
   padding: 3rem 0.75rem 2rem;
 }
 
-.hero-command {
-  margin: 0 0 1.25rem;
-  color: var(--terminal-muted);
-  font-size: clamp(0.7rem, 0.8vw, 0.85rem);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.hero-command span {
-  color: var(--terminal-green);
-}
-
 .hero-headline {
   max-width: 17ch;
   margin: 0;
@@ -1192,10 +1179,6 @@ a:focus-visible {
   line-height: 1.04;
   letter-spacing: -0.025em;
   text-wrap: balance;
-}
-
-.hero-headline-line {
-  display: block;
 }
 
 .hero-reveal-word {
@@ -1210,31 +1193,9 @@ a:focus-visible {
   visibility: visible;
 }
 
-.hero-headline-punchline {
-  margin-top: 0.85em;
-  color: var(--terminal-green-bright);
-}
-
-.hero-identity {
-  margin-top: clamp(1.5rem, 3vw, 2.5rem);
-  padding-left: 0.9rem;
-  border-left: 2px solid var(--terminal-green);
-  font-size: clamp(0.68rem, 0.8vw, 0.82rem);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.hero-identity p {
-  margin: 0;
-}
-
-.hero-identity p:first-child {
-  color: var(--terminal-text);
-  font-weight: 700;
-}
-
-.hero-identity p:last-child {
-  margin-top: 0.35rem;
+.hero-subtitle {
+  max-width: 32ch;
+  margin: clamp(1rem, 2vw, 1.5rem) 0 0;
   color: var(--terminal-muted);
 }
 
@@ -1259,9 +1220,7 @@ a:focus-visible {
 .hero-pixel-arrow {
   width: clamp(5.25rem, 8vw, 8rem);
   color: var(--terminal-green);
-  filter:
-    drop-shadow(4px 0 0 var(--terminal-surface-raised))
-    drop-shadow(0 0 10px var(--terminal-glow));
+  filter: drop-shadow(4px 0 0 var(--terminal-surface-raised));
 }
 
 .ascii-portrait {
@@ -1311,6 +1270,9 @@ a:focus-visible {
 
 .gravity-chamber::before {
   left: 0;
+  font-family: var(--font-readable);
+  font-size: clamp(1.05rem, 1.35vw, 1.35rem);
+  line-height: 1.5;
 }
 
 .gravity-chamber::after {

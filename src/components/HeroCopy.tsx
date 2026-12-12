@@ -1,15 +1,15 @@
 import { useEffect, useRef } from "react";
 
-const COMMAND_TEXT = "$ whoami";
-const HEADLINE_TEXT = "Coding is a love-hate relationship.";
-const PUNCHLINE_TEXT = "Ironically, I chose to do it for a living.";
-const NAME_TEXT = "Randy Pahang II";
-const ROLE_TEXT = "Software Engineer";
+const HEADLINE_TEXT = "Hi, I'm Randy!";
+const BIO_TEXT = "I build software, rock climb, and play basketball.";
+const DEFAULT_ACTION_TEXT = "Drag the ball to look around.";
 const INITIAL_REVEAL_DELAY_MS = 100;
 const MIN_REVEAL_GAP_MS = 8;
 const REVEAL_GAP_VARIANCE_MS = 16;
 
 interface HeroCopyProps {
+  /** How to navigate this layout; mobile has no ball, so it passes its own. */
+  actionText?: string;
   className?: string;
   onRevealComplete?: () => void;
 }
@@ -61,9 +61,11 @@ const shuffleCharacters = (characters: HTMLElement[]): HTMLElement[] => {
  * Reveals the primary hero statement in a shuffled character sequence.
  */
 const HeroCopy: React.FC<HeroCopyProps> = ({
+  actionText = DEFAULT_ACTION_TEXT,
   className = "",
   onRevealComplete,
 }) => {
+  const subtitleText = `${BIO_TEXT} ${actionText}`;
   const copyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -132,28 +134,12 @@ const HeroCopy: React.FC<HeroCopyProps> = ({
 
   return (
     <div ref={copyRef} className={`hero-copy ${className}`.trim()}>
-      <p className="hero-command" aria-label={COMMAND_TEXT}>
-        <RevealText text={COMMAND_TEXT} />
-      </p>
-      <h1
-        className="hero-headline"
-        aria-label={`${HEADLINE_TEXT} ${PUNCHLINE_TEXT}`}
-      >
-        <span className="hero-headline-line">
-          <RevealText text={HEADLINE_TEXT} />
-        </span>
-        <span className="hero-headline-line hero-headline-punchline">
-          <RevealText text={PUNCHLINE_TEXT} />
-        </span>
+      <h1 className="hero-headline" aria-label={HEADLINE_TEXT}>
+        <RevealText text={HEADLINE_TEXT} />
       </h1>
-      <div className="hero-identity">
-        <p aria-label={NAME_TEXT}>
-          <RevealText text={NAME_TEXT} />
-        </p>
-        <p aria-label={ROLE_TEXT}>
-          <RevealText text={ROLE_TEXT} />
-        </p>
-      </div>
+      <p className="hero-subtitle" aria-label={subtitleText}>
+        <RevealText text={subtitleText} />
+      </p>
     </div>
   );
 };

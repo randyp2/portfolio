@@ -7,7 +7,10 @@ const MobileIntro: React.FC = () => {
       id="intro"
       className="flex min-h-screen flex-col items-start overflow-visible px-3 pb-10 pt-20"
     >
-      <HeroCopy className="mobile-hero-copy" />
+      <HeroCopy
+        actionText="Scroll down to look around."
+        className="mobile-hero-copy"
+      />
       <AsciiPortrait />
     </section>
   );
