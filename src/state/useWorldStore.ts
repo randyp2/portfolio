@@ -11,6 +11,8 @@ interface WorldState {
     ballX: number;
     ballY: number;
     cameraX: number;
+    /** World x that section fades track: the ball, or the camera while panning. */
+    focusX: number;
     isJumping: boolean;
     isLightboxOpen: boolean;
     lastColliderHit: ColliderHit | null;
@@ -19,6 +21,7 @@ interface WorldState {
     // Actions
     setBallPosition: (x: number, y: number) => void;
     setCameraX: (x: number) => void;
+    setFocusX: (x: number) => void;
     setSections: (sections: Record<SectionId, { x: number }>) => void;
     setLightboxOpen: (isOpen: boolean) => void;
     recordColliderHit: (title: string) => void;
@@ -30,6 +33,7 @@ export const useWorldStore = create<WorldState>((set, get) => ({
     ballX: 100,
     ballY: window.innerHeight - 100,
     cameraX: 0,
+    focusX: 100,
     isJumping: false,
     isLightboxOpen: false,
     lastColliderHit: null,
@@ -50,6 +54,7 @@ export const useWorldStore = create<WorldState>((set, get) => ({
     },
     setBallPosition: (x, y) => set({ ballX: x, ballY: y, isJumping: false }),
     setCameraX: (x) => set({ cameraX: x }),
+    setFocusX: (x) => set({ focusX: x }),
     setSections: (sections: Record<SectionId, { x: number }>) => set({ sections }),
     setLightboxOpen: (isOpen: boolean) => set({ isLightboxOpen: isOpen }),
     recordColliderHit: (title: string) => set((state) => ({

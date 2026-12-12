@@ -425,6 +425,136 @@
   inset: 0;
   z-index: 100;
   display: grid;
+/* Footer minimap: ticks = sections, bracket = camera view, dot = ball */
+.world-progress {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+  max-width: 34rem;
+}
+
+.world-progress-path,
+.world-progress-percent {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.world-progress-path {
+  min-width: 6.5rem;
+  text-align: right;
+  color: var(--terminal-green);
+  text-transform: none;
+}
+
+.world-progress-rail {
+  position: relative;
+  flex: 1 1 auto;
+  height: 1.25rem;
+}
+
+.world-progress-line {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  border-top: 1px dashed var(--terminal-line-strong);
+}
+
+.world-progress-tick {
+  position: absolute;
+  top: 50%;
+  width: 0.9rem;
+  height: 1.25rem;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.world-progress-tick::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 0.45rem;
+  background: var(--terminal-line-strong);
+  content: "";
+  transform: translate(-50%, -50%);
+  transition: height 0.15s, background-color 0.15s;
+}
+
+.world-progress-tick::after {
+  position: absolute;
+  bottom: calc(100% + 0.35rem);
+  left: 50%;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--terminal-line);
+  background: var(--terminal-ink);
+  color: var(--terminal-green-bright);
+  content: attr(data-label);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 0.2rem);
+  transition: opacity 0.15s, transform 0.15s;
+  white-space: nowrap;
+}
+
+.world-progress-tick:hover::before,
+.world-progress-tick:focus-visible::before {
+  height: 0.85rem;
+  background: var(--terminal-green-bright);
+}
+
+.world-progress-tick:hover::after,
+.world-progress-tick:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.world-progress-tick:focus-visible {
+  outline: none;
+}
+
+/* Full-width layers so translateX(%) maps directly onto rail progress */
+.world-progress-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: transform 90ms linear;
+  will-change: transform;
+}
+
+.world-progress-view {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 1.6rem;
+  height: 0.85rem;
+  border-right: 1px solid var(--terminal-green);
+  border-left: 1px solid var(--terminal-green);
+  background: var(--terminal-glow);
+  box-shadow: 0 0 8px var(--terminal-glow);
+  transform: translate(-50%, -50%);
+}
+
+.world-progress-ball {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 9999px;
+  background: var(--primary);
+  box-shadow: 0 0 7px var(--primary);
+  transform: translate(-50%, -50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-progress-layer {
+    transition: none;
+  }
+}
+
   padding: 2rem;
   place-items: center;
   background: rgba(0, 5, 0, 0.68);

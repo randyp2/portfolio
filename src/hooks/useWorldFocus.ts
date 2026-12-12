@@ -26,13 +26,13 @@ export const getRangeFadeOpacity = (
 };
 
 /**
- * Subscribes to a value derived from the world x position sections react to.
+ * Subscribes to a value derived from the world focus (see WorldState.focusX).
  * The selector must return a primitive so unchanged results skip re-rendering.
  */
 export function useWorldFocus<T extends number | boolean>(
   select: (focusX: number) => T,
 ): T {
-  return useWorldStore((state) => select(state.ballX));
+  return useWorldStore((state) => select(state.focusX));
 }
 
 /** Quantized fade opacity for a section spanning [leftEdge, rightEdge]. */

@@ -1,4 +1,5 @@
 import React from "react";
+import WorldProgress from "./WorldProgress";
 
 const Footer: React.FC = () => {
   return (
@@ -10,6 +11,7 @@ const Footer: React.FC = () => {
             drag orb → set vector → release to execute
           </span>
         </div>
+        <WorldProgress />
         <div className="hidden items-center gap-4 md:flex">
           <span>physics: online</span>
           <span className="text-[var(--terminal-green)]">status: ready</span>

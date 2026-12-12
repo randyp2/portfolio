@@ -12,6 +12,7 @@ import {
 } from "../physics/SimplePhysics";
 import { getAboutGravityScale } from "../physics/aboutGravityZone";
 import type { ColliderBoundsHandler } from "../hooks/useColliderBounds";
+import { useWorldPan } from "../hooks/useWorldPan";
 import { useWorldStore } from "../state/useWorldStore";
 import {
   BALL_RADIUS,
@@ -36,6 +37,17 @@ import Thanks from "../sections/Thanks";
 
 import MassBlock from "./MassBlock";
 import SkillColumn from "@/sections/SkillColumn";
+
+/**
+ * follow: the camera tracks the ball (default).
+ * pan: the camera tracks wheel/keyboard input while the ball keeps simulating.
+ */
+type CameraMode = "follow" | "pan";
+
+/** Idle time after the last pan input before the camera hands back to the ball. */
+const PAN_SETTLE_MS = 700;
+/** The ball counts as on screen if its center is at least this far inside an edge. */
+const BALL_IN_VIEW_MARGIN_PX = 80;
 
 // Skill categories for each SkillColumn
 const LANGUAGE_SKILLS: readonly string[] = [
@@ -94,6 +106,10 @@ const WorldCanvas: React.FC = () => {
     y: window.innerHeight - WORLD_FLOOR_OFFSET - BALL_RADIUS,
   });
   const cameraXRef = useRef<number>(0);
+  const cameraModeRef = useRef<CameraMode>("follow");
+  const panTargetXRef = useRef<number>(0);
+  const lastPanAtRef = useRef<number>(0);
+  const maxCameraXRef = useRef<number>(0);
   const lastStoreUpdateRef = useRef<number>(0);
   // Colliders in physics coordinates, kept so a rebuilt engine can be re-seeded
   const collidersRef = useRef<Map<string, ColliderRect>>(new Map());
@@ -107,6 +123,7 @@ const WorldCanvas: React.FC = () => {
   /* ====== BALL POSITIONING AND CAMERA POSITION LOGIC VARIABLES ====== */
   const setBallPosition = useWorldStore((state) => state.setBallPosition);
   const setCameraX = useWorldStore((state) => state.setCameraX);
+  const setFocusX = useWorldStore((state) => state.setFocusX);
   const setSections = useWorldStore((state) => state.setSections);
   const recordColliderHit = useWorldStore(
     (state) => state.recordColliderHit,
@@ -176,6 +193,8 @@ const WorldCanvas: React.FC = () => {
     engine.setColliders(Array.from(collidersRef.current.values()));
     physicsRef.current = engine;
     setPhysics(engine);
+    maxCameraXRef.current = dynamicSections.thanks.x;
+    cameraModeRef.current = "follow"; // A rebuilt engine restarts the ball at x = 0
 
     // Camera initial position x
     let currentCameraX: number = viewportCenterX;
@@ -209,8 +228,24 @@ const WorldCanvas: React.FC = () => {
         liveBallPositionRef.current.x = pos.x;
         liveBallPositionRef.current.y = pos.y;
 
-        // target camera x is x position of the ball
-        const targetCameraX: number = pos.x;
+        // Pan settled: hand the camera back to the ball. If the ball is off
+        // screen, drop it in from the top where the viewer stopped instead of
+        // dragging the camera all the way back to it.
+        if (
+          cameraModeRef.current === "pan" &&
+          now - lastPanAtRef.current > PAN_SETTLE_MS
+        ) {
+          const isBallInView =
+            Math.abs(pos.x - cameraXRef.current) <
+            viewportCenterX - BALL_IN_VIEW_MARGIN_PX;
+          if (!isBallInView) {
+            physicsRef.current.setPosition(cameraXRef.current, BALL_RADIUS);
+          }
+          cameraModeRef.current = "follow";
+        }
+
+        const isPanning = cameraModeRef.current === "pan";
+        const targetCameraX: number = isPanning ? panTargetXRef.current : pos.x;
 
         // Time-based lerp: convert per-frame 0.18 to per-second equivalent
         // This keeps camera tracking consistent across frame rates
@@ -252,6 +287,7 @@ const WorldCanvas: React.FC = () => {
           lastStoreUpdateRef.current = now;
           setBallPosition(pos.x, pos.y);
           setCameraX(clampedCameraX);
+          setFocusX(isPanning ? clampedCameraX : pos.x);
         }
       }
 
@@ -273,6 +309,7 @@ const WorldCanvas: React.FC = () => {
     recordColliderHit,
     setBallPosition,
     setCameraX,
+    setFocusX,
     viewportCenterX,
     viewportHeight,
     viewportWidth,
@@ -299,6 +336,7 @@ const WorldCanvas: React.FC = () => {
             state.ballX !== previous.ballX ||
             state.ballY !== previous.ballY);
         if (isNewJump) {
+          cameraModeRef.current = "follow";
           physicsRef.current?.setPosition(state.ballX, state.ballY);
         }
       }),
@@ -350,8 +388,27 @@ const WorldCanvas: React.FC = () => {
    * @dependencies none
    */
   const handleLaunch = useCallback((vx: number, vy: number) => {
+    cameraModeRef.current = "follow";
     physicsRef.current?.setVelocity(vx, vy);
   }, []);
+
+  /**
+   * @brief Pan the camera from wheel/keyboard input. The first pan starts
+   * from wherever the camera is, so taking control never jumps.
+   */
+  const handlePan = useCallback((deltaPx: number) => {
+    if (cameraModeRef.current === "follow") {
+      cameraModeRef.current = "pan";
+      panTargetXRef.current = cameraXRef.current;
+    }
+    panTargetXRef.current = Math.max(
+      0,
+      Math.min(panTargetXRef.current + deltaPx, maxCameraXRef.current),
+    );
+    lastPanAtRef.current = performance.now();
+  }, []);
+
+  useWorldPan(handlePan);
 
   // Callback to force re-render when blocks spawn
   const handleSpawn = useCallback(() => {
