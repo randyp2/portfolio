@@ -65,10 +65,10 @@ export const PERSONAL_PROJECTS: readonly Project[] = [
     image: "/media/dsa_prev.mp4",
     title: "DSA Visualizer",
     description:
-      "Visualizes sorting and linked-list algorithms alongside comparisons and runtime.",
+      "A WinForms app for exploring linked lists and sorting algorithms step by step.",
     details:
-      "This was one of my first projects with a real graphical interface instead of output that lived entirely in the terminal. Building something I could see and interact with made the project especially rewarding. It also introduced me to asynchronous programming as I learned how to animate each step of an algorithm without freezing the interface. Coordinating the visualization, controls, comparisons, and runtime data taught me how application state and timing work together in an interactive program.",
-    tags: ["C#", ".NET Framework"],
+      "I was introduced to C# and Windows Forms in EGG 202 during my sophomore year. I was taking Data Structures and Algorithms that same semester, so I built a desktop app to see how the structures and algorithms we covered in class worked step by step.",
+    tags: ["C#", "WinForms", ".NET Framework"],
     status: "Finished",
     links: [
       {
@@ -84,10 +84,10 @@ export const PERSONAL_PROJECTS: readonly Project[] = [
     image: "/media/conway_prev.mp4",
     title: "Conway's Game of Life",
     description:
-      "An interactive cellular-automaton simulation built with C++ and Raylib.",
+      "A small cellular automaton simulation built with C++20 and Raylib.",
     details:
-      "A visual implementation of Conway's Game of Life focused on fast grid updates and direct experimentation. Users can seed the board, run generations, and watch complex patterns emerge from a small set of rules.",
-    tags: ["C++", "Raylib"],
+      "I built this as a quick C++ project to watch Conway's rules play out on a 30×30 grid. The simulation starts from a preset pattern, and Space pauses or resumes it.",
+    tags: ["C++20", "Raylib"],
     status: "Finished",
     links: [
       {
@@ -132,9 +132,9 @@ export const WORK_PROJECTS: readonly Project[] = [
     image: "/media/crj_prev.mp4",
     title: "CRJ Website",
     description:
-      "A redesigned client website and online booking experience for a local accountant.",
+      "A new website and online consultation booking for CRJ Services, a local accounting business.",
     details:
-      "I led a team of developers building a full-stack web presence and booking flow for a local accounting business. The work covered the customer-facing experience, content and service organization, data integration, and a deployment workflow the client could continue using.",
+      "I was the lead developer on the Bit2Byte team that built CRJ Services' website and online booking flow. It was one of my first projects where I worked with a team to deliver software for a real client.",
     tags: ["Next.js", "Supabase", "Vercel"],
     status: "Finished",
     links: [
@@ -153,10 +153,10 @@ export const LEARNING_PROJECTS: readonly Project[] = [
     image: "/media/chess-knight.png",
     title: "Chess",
     description:
-      "A modern C++ chess project where I am learning SFML, CMake, and game architecture.",
+      "A C++20 chess engine in development with magic bitboard move generation and an SFML board.",
     details:
-      "I am using this project to move beyond small, single-file C++ programs and learn how a larger interactive application should be organized. Building chess gives me a practical reason to separate game rules, board state, rendering, input, and resources into clear systems. Along the way, I am learning SFML for the visual layer, CMake for a repeatable build setup, and modern C++ patterns for ownership, boundaries, and code that remains understandable as the project grows.",
-    tags: ["C++", "CMake", "SFML"],
+      "I started this project to learn how a chess engine represents a position and generates moves from it. The SFML board gave me a way to play through those decisions, and I kept coming back to the same problem. How much work does the engine have to repeat every time it looks at a position?",
+    tags: ["C++20", "CMake", "SFML"],
     status: "In Development",
     links: [
       {
@@ -193,11 +193,11 @@ const ALL_PROJECTS: readonly Project[] = [
 /** Showcase order by impact rather than category. */
 const SHOWCASE_ORDER: readonly { id: string; isFeatured: boolean }[] = [
   { id: "p1", isFeatured: true }, // PortRN
+  { id: "l1", isFeatured: true }, // Chess
   { id: "p4", isFeatured: true }, // HotelGuard, 1st place
   { id: "w1", isFeatured: false }, // CRJ Website
   { id: "p2", isFeatured: false }, // DSA Visualizer
   { id: "p3", isFeatured: false }, // Conway's Game of Life
-  { id: "l1", isFeatured: false }, // Chess
 ];
 
 export const SHOWCASE_PROJECTS: readonly ShowcaseProject[] = SHOWCASE_ORDER.map(

@@ -38,14 +38,6 @@ export interface ProjectPost {
   body: readonly PostBlock[];
 }
 
-/** Section prompts every post starts from until real writing replaces them. */
-const STARTER_PROMPTS: readonly PostBlock[] = [
-  { type: "draft", prompt: "The problem: what were you solving, and for whom?" },
-  { type: "draft", prompt: "What I built: the key pieces and how they fit together. Add a screenshot or clip." },
-  { type: "draft", prompt: "Hardest part: one challenge and how you got through it. A code snippet works well here." },
-  { type: "draft", prompt: "What I learned: what you would do differently next time." },
-];
-
 /** Keyed by project id (see projects.ts). */
 export const PROJECT_POSTS: Readonly<Record<string, ProjectPost>> = {
   p1: {
@@ -128,10 +120,101 @@ export const PROJECT_POSTS: Readonly<Record<string, ProjectPost>> = {
       },
     ],
   },
-  w1: { body: STARTER_PROMPTS }, // CRJ Website
-  p2: { body: STARTER_PROMPTS }, // DSA Visualizer
-  p3: { body: STARTER_PROMPTS }, // Conway's Game of Life
-  l1: { body: STARTER_PROMPTS }, // Chess
+  w1: {
+    body: [
+      { type: "heading", text: "From finding a service to booking" },
+      {
+        type: "paragraph",
+        text: "We wanted small business owners to understand what CRJ offered and schedule a consultation in the same visit. I built the services page around tax preparation and bookkeeping. We embedded Cal.com on the booking page so visitors could see available times and book directly from the site.",
+      },
+      { type: "heading", text: "Leading the build" },
+      {
+        type: "paragraph",
+        text: "My teammates worked on different parts of the site. I took ownership of pulling those pieces together, bringing the pages into a shared layout and leading the move to Next.js. I had to think through the whole path from the navigation to the booking calendar, even when different people had built the pages along the way.",
+      },
+      { type: "heading", text: "Learning to iterate with a client" },
+      {
+        type: "paragraph",
+        text: "The hardest part for me was turning client feedback into a change the team could act on. I learned to ask about a specific task. What does a business owner need to know about CRJ's bookkeeping services before they're ready to book? A question like that gives us a page to work on and gives the client something concrete to review in the next version.",
+      },
+      {
+        type: "paragraph",
+        text: "I came out of CRJ with a habit I wanted to carry into other projects. Get one working flow in front of the people who will use it early, then use what you learn to decide what the team builds next.",
+      },
+    ],
+  },
+  p2: {
+    body: [
+      { type: "heading", text: "Seeing each step" },
+      {
+        type: "paragraph",
+        text: "I wanted to see the operations we were tracing in class. On the linked-list screen, I could add or remove a node at either end and watch the head and tail references change. In the sorting view, the values were bars, so I could follow how quicksort and merge sort rearranged an array as they ran.",
+      },
+      { type: "heading", text: "Keeping the window responsive" },
+      {
+        type: "paragraph",
+        text: "The hard part was slowing the animation down enough to follow it. If a sort runs straight through on the WinForms UI thread, the window can't repaint between steps. Blocking that thread with a delay also means it can't react when you hit Pause.",
+      },
+      {
+        type: "paragraph",
+        text: "This was my first real use of async programming. By awaiting the delay between steps, I gave WinForms time to redraw the bars, update the counters, and respond to the controls. I could slow down a run to see what happened at each step while keeping the app responsive.",
+      },
+      { type: "heading", text: "Counting the work" },
+      {
+        type: "paragraph",
+        text: "The sorting screen listed time and space complexity and showed the comparison and swap counts as a run progressed. Changing the input size made it easier to connect what we were learning about Big O to the work the algorithm actually did. I kept coming back to two questions in later projects like PortRN. How much work does the program have to do, and how soon can the user see progress?",
+      },
+    ],
+  },
+  p3: {
+    body: [
+      {
+        type: "paragraph",
+        text: "I kept the simulation rules in a small engine and let Raylib draw the board. Each generation reads from the current grid and writes into a second one, so every cell sees the same starting state. After a full pass, I swap the two grids and reuse them for the next generation.",
+      },
+    ],
+  },
+  l1: {
+    body: [
+      { type: "heading", text: "One bit per square" },
+      {
+        type: "paragraph",
+        text: "I store each piece type and color in its own 64-bit integer, with one bit for every square on the board. I can combine those bitboards to get all the occupied squares, then use masks to find things like which attack squares contain an enemy piece.",
+      },
+      {
+        type: "paragraph",
+        text: "A move fits in 16 bits. Six bits each hold the starting and ending squares, and the remaining four hold a flag for moves such as captures or castling. The generator puts these in a fixed-size list, and the position uses the flag to decide what state to update when it applies the move.",
+      },
+      { type: "heading", text: "Why I used magic bitboards" },
+      {
+        type: "paragraph",
+        text: "I could precompute the attack squares for knights and kings because their attack patterns depend only on where they stand. Rooks and bishops have to stop at the first blocker in each direction. Move generation calls that logic over and over, so I wanted to do the ray tracing up front and turn each attack query into a table lookup.",
+      },
+      {
+        type: "paragraph",
+        text: "I wrote a separate tool to find a magic number for each rook and bishop square. It tries 64-bit multipliers against every relevant blocker arrangement and checks the result against a direct ray scan. Two arrangements can share a table entry if they produce the same attacks.",
+      },
+      {
+        type: "paragraph",
+        text: "The engine builds the attack tables at startup. For each lookup it keeps only the occupied squares that can affect the attack, multiplies that mask by the magic number, and shifts the result to get an index. A queen combines the rook and bishop lookups. The tradeoff is extra setup and memory in exchange for a short lookup path during move generation.",
+      },
+      {
+        type: "code",
+        language: "cpp",
+        code: "const Bitboard blockers = occupied & entry.mask;\nconst std::size_t key = (blockers * entry.magic) >> entry.shift;\nreturn entry.attacks[key];",
+      },
+      { type: "heading", text: "From a dragged piece to a move" },
+      {
+        type: "paragraph",
+        text: "SFML draws the board and handles mouse events. When I drop a piece, the input controller turns the mouse position into a square and checks it against the moves from the engine. The position owns state like whose turn it is and which castling rights are still available. That split gives me a core I can exercise with a position independently of the window.",
+      },
+      { type: "heading", text: "Getting king safety right" },
+      {
+        type: "paragraph",
+        text: "The engine currently generates pseudo-legal moves. A bishop can have a clear diagonal and still be pinned, because moving it would expose its own king. I'm working on handling checks and pins before building search, where the engine will need to generate moves repeatedly across many positions.",
+      },
+    ],
+  },
 };
 
 const EMPTY_POST: ProjectPost = { body: [] };
