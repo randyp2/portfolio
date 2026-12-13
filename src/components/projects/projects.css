@@ -190,9 +190,7 @@
 
 .project-overlay-close:hover,
 .project-overlay-close:focus-visible {
-  border-color: var(--terminal-line-strong);
   color: var(--terminal-text);
-  outline: none;
 }
 
 .project-overlay-close svg {
@@ -296,29 +294,61 @@
 }
 
 .project-overlay-links a {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
   padding: 0.55rem 0.9rem;
+  overflow: hidden;
   border: 1px solid var(--terminal-line-strong);
-  /* Fill wipes in from the left in pixel steps on hover */
-  background: linear-gradient(var(--terminal-green), var(--terminal-green))
-    no-repeat left / 0% 100%;
   color: var(--terminal-text);
   font-size: 0.9rem;
   text-decoration: none;
+  /* Leaving matches the fill's fade; entering is set on :hover below */
   transition:
-    background-size 240ms steps(6, end),
-    border-color 160ms ease,
-    color 120ms steps(1, end) 120ms;
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+/*
+ * Fill layer, animated with transform/opacity only (no repaints).
+ * Entering sweeps it in from the left. Leaving fades it in place, then
+ * resets the scale once invisible; a directional exit next to the next
+ * link's entrance reads as one fill sliding between buttons.
+ */
+.project-overlay-links a::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--terminal-green);
+  content: "";
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition:
+    opacity 180ms ease,
+    transform 0s linear 180ms;
 }
 
 .project-overlay-links a:hover,
 .project-overlay-links a:focus-visible {
   border-color: var(--terminal-green);
-  background-size: 100% 100%;
   color: var(--terminal-black);
   outline: none;
+  /* Text darkens over the same span as the sweep so it never goes dark early */
+  transition:
+    border-color 200ms ease,
+    color 320ms ease;
+}
+
+.project-overlay-links a:hover::before,
+.project-overlay-links a:focus-visible::before {
+  opacity: 1;
+  transform: scaleX(1);
+  transition:
+    opacity 0s,
+    transform 320ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 .project-overlay-links a:active {
@@ -420,6 +450,7 @@
   .project-exhibit-screen,
   .project-exhibit-title,
   .project-overlay-links a,
+  .project-overlay-links a::before,
   .project-overlay-links svg,
   .project-overlay-close svg,
   .project-overlay-play svg,
