@@ -4,6 +4,8 @@ import { EXPERIENCE_PATH } from "../../content/experience";
 import CountUp from "../experience/CountUp";
 
 const ROW_STAGGER_MS = 160;
+/** Upcoming roles are on the map but not clearable yet. */
+const CLEARABLE_LEVELS = EXPERIENCE_PATH.filter((item) => !item.isUpcoming).length;
 
 /** "41k px" past a thousand, so the figure stays short. */
 const formatDistance = (px: number): string =>
@@ -24,7 +26,7 @@ interface RunCardProps {
 /** The arcade end screen: this visitor's run, stat by stat. */
 const RunCard: React.FC<RunCardProps> = ({ run, shouldCount }) => {
   const rows = [
-    { label: "Levels cleared", value: `${run.levelsReached}/${EXPERIENCE_PATH.length}` },
+    { label: "Levels cleared", value: `${run.levelsReached}/${CLEARABLE_LEVELS}` },
     { label: "Shots taken", value: String(run.shots) },
     { label: "Baskets", value: String(run.baskets) },
     { label: "Ball traveled", value: formatDistance(run.distancePx) },

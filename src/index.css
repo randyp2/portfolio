@@ -4008,6 +4008,23 @@ a:focus-visible {
   background: var(--terminal-green-bright);
 }
 
+/* An upcoming role: an Incoming tag, its XP block loading, a dimmed emblem */
+.experience-stop-incoming {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--ball-leather);
+  color: var(--ball-leather);
+  animation: terminal-blink 1.6s steps(1, end) infinite;
+}
+
+.experience-xp > i[data-loading="true"] {
+  background: var(--ball-leather);
+  animation: terminal-blink 1s steps(1, end) infinite;
+}
+
+.experience-stop[data-upcoming="true"] .experience-emblem {
+  opacity: 0.7;
+}
+
 .experience-stop-role {
   width: fit-content;
   margin: 0.45rem 0 0;

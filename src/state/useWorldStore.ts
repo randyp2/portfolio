@@ -61,6 +61,7 @@ export const useWorldStore = create<WorldState>((set, get) => ({
         "experience-crj": { x: 0 },
         "experience-stars": { x: 0 },
         "experience-jt4": { x: 0 },
+        "experience-wolverine": { x: 0 },
         projects: { x: 0 },
         languages: { x: 0 },
         tools: { x: 0 },

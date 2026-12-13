@@ -42,6 +42,7 @@ const experienceSections: {
   { id: "experience-crj", label: "03 // bit2byte" },
   { id: "experience-stars", label: "04 // stars" },
   { id: "experience-jt4", label: "05 // jt4" },
+  { id: "experience-wolverine", label: "06 // wolverine" },
 ];
 
 const skillSections: { id: SectionId; label: string }[] = [

@@ -4,7 +4,8 @@ export type ExperienceEmblem =
   | "chalkboard"
   | "calendar"
   | "star"
-  | "antenna";
+  | "antenna"
+  | "chart";
 
 /**
  * One win, printed as a terminal line. Roles without a number show "[ok]".
@@ -21,6 +22,10 @@ export interface ExperienceHighlight {
  */
 export interface ExperiencePathItem {
   emblem: ExperienceEmblem;
+  /** A role that has not started: shown as a locked, loading level. */
+  isUpcoming?: boolean;
+  /** Names the level's terminal log; defaults to the organization's first word. */
+  logName?: string;
   highlights: readonly ExperienceHighlight[];
   organization: string;
   period: string;
@@ -87,5 +92,15 @@ export const EXPERIENCE_PATH: readonly ExperiencePathItem[] = [
       { figure: "100+", title: "Channels made visible" },
     ],
     tags: ["C++", "PySide6", "IRIG-106"],
+  },
+  {
+    emblem: "chart",
+    isUpcoming: true,
+    logName: "wolverine",
+    organization: "Chicago, IL",
+    period: "Summer 2027",
+    role: "Wolverine Trading",
+    highlights: [],
+    tags: [],
   },
 ] as const;

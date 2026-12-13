@@ -23,6 +23,7 @@ export const EXPERIENCE_SECTION_IDS = [
   "experience-crj",
   "experience-stars",
   "experience-jt4",
+  "experience-wolverine",
 ] as const;
 
 export const SECTION_ORDER = [

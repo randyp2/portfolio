@@ -97,8 +97,9 @@ const ExperienceStop: React.FC<ExperienceStopProps> = ({
   useEffect(() => {
     if (!isInWorld || !isFocusInSlot) return;
     setHasArrivedInWorld(true);
-    recordLevel(level);
-  }, [isFocusInSlot, isInWorld, level]);
+    // A level that has not started yet is not counted as cleared
+    if (!item.isUpcoming) recordLevel(level);
+  }, [isFocusInSlot, isInWorld, item.isUpcoming, level]);
 
   useEffect(() => {
     if (roleHit === undefined || shouldReduceMotion) return;
@@ -109,7 +110,7 @@ const ExperienceStop: React.FC<ExperienceStopProps> = ({
   }, [roleHit, roleJolt, shouldReduceMotion]);
 
   const levelLabel = String(level).padStart(2, "0");
-  const logName = toLogName(item.organization);
+  const logName = item.logName ?? toLogName(item.organization);
   const shouldCount = isInWorld && hasArrived && !shouldReduceMotion;
   const stackCommandDelay =
     LINE_DELAY_MS + item.highlights.length * LINE_STAGGER_MS + 150;
@@ -119,6 +120,7 @@ const ExperienceStop: React.FC<ExperienceStopProps> = ({
       className="experience-stop"
       data-mode={isInWorld ? "world" : "static"}
       data-boot={isInWorld ? (hasArrived ? "play" : "armed") : undefined}
+      data-upcoming={item.isUpcoming === true}
     >
       <div ref={emblemRef} className="experience-emblem">
         <PixelEmblem
@@ -136,10 +138,17 @@ const ExperienceStop: React.FC<ExperienceStopProps> = ({
             aria-label={`Level ${level} of ${levelCount}`}
           >
             {Array.from({ length: levelCount }, (_, index) => (
-              <i key={index} data-filled={index < level} />
+              <i
+                key={index}
+                data-filled={index < (item.isUpcoming ? level - 1 : level)}
+                data-loading={item.isUpcoming === true && index === level - 1}
+              />
             ))}
           </span>
           <time>{item.period}</time>
+          {item.isUpcoming && (
+            <span className="experience-stop-incoming">Incoming</span>
+          )}
         </p>
 
         <motion.h3
@@ -153,34 +162,43 @@ const ExperienceStop: React.FC<ExperienceStopProps> = ({
 
         <TermReadout title={`~/experience/${logName}.log`}>
           <ReadoutCommand text="cat wins.log" delayMs={400} />
-          <ul className="term-readout-lines">
-            {item.highlights.map((highlight, index) => (
-              <ReadoutLine
-                key={highlight.title}
-                label={highlight.title}
-                delayMs={LINE_DELAY_MS + index * LINE_STAGGER_MS}
-                value={
-                  highlight.figure ? (
-                    <strong className="term-readout-figure">
-                      <CountUp
-                        value={highlight.figure}
-                        play={shouldCount}
-                        delayMs={LINE_DELAY_MS + index * LINE_STAGGER_MS}
-                      />
-                    </strong>
-                  ) : (
-                    <span className="term-readout-ok">[ok]</span>
-                  )
-                }
-              />
-            ))}
-          </ul>
-          <ReadoutCommand text="ls stack/" delayMs={stackCommandDelay} typeMs={320} />
-          <ReadoutPrint delayMs={stackCommandDelay + 400} className="term-readout-tail">
-            <span className="sr-only">Stack: </span>
-            {item.tags.join("  ")}
-            <span className="term-readout-caret" aria-hidden="true" />
-          </ReadoutPrint>
+          {item.isUpcoming ? (
+            <ReadoutPrint delayMs={LINE_DELAY_MS} className="term-readout-tail">
+              {"> loading next level..."}
+              <span className="term-readout-caret" aria-hidden="true" />
+            </ReadoutPrint>
+          ) : (
+            <>
+              <ul className="term-readout-lines">
+                {item.highlights.map((highlight, index) => (
+                  <ReadoutLine
+                    key={highlight.title}
+                    label={highlight.title}
+                    delayMs={LINE_DELAY_MS + index * LINE_STAGGER_MS}
+                    value={
+                      highlight.figure ? (
+                        <strong className="term-readout-figure">
+                          <CountUp
+                            value={highlight.figure}
+                            play={shouldCount}
+                            delayMs={LINE_DELAY_MS + index * LINE_STAGGER_MS}
+                          />
+                        </strong>
+                      ) : (
+                        <span className="term-readout-ok">[ok]</span>
+                      )
+                    }
+                  />
+                ))}
+              </ul>
+              <ReadoutCommand text="ls stack/" delayMs={stackCommandDelay} typeMs={320} />
+              <ReadoutPrint delayMs={stackCommandDelay + 400} className="term-readout-tail">
+                <span className="sr-only">Stack: </span>
+                {item.tags.join("  ")}
+                <span className="term-readout-caret" aria-hidden="true" />
+              </ReadoutPrint>
+            </>
+          )}
         </TermReadout>
       </div>
     </article>
