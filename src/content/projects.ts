@@ -108,7 +108,7 @@ export const PERSONAL_PROJECTS: readonly Project[] = [
     description:
       "Our first-place project from RebelHacks 2026, built to help hotel teams identify potential trafficking risks.",
     details:
-      "HotelGuard uses weighted risk scoring to help hotel staff monitor rooms for patterns associated with potential human trafficking. When cameras detect unusual activity around a high-risk room, footage can be sent to an AI model to summarize suspicious behavior. I focused on rendering a 3D hotel floor plan that displays room risk through a heat map, and I helped connect our computer-vision pipeline to Gemini so flagged footage could be reduced to meaningful keyframes. Building it under a hackathon deadline pushed me into unfamiliar computer-vision work and made the first-place win especially rewarding.",
+      "HotelGuard was a prototype to help hotel security teams review possible signs of human trafficking. I built the Python pipeline that batches video frames for Gemini and the Three.js heat map that lets staff inspect alerts by floor and room.",
     tags: [
       "Computer Vision",
       "Gemini",

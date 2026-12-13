@@ -85,7 +85,49 @@ export const PROJECT_POSTS: Readonly<Record<string, ProjectPost>> = {
       },
     ],
   },
-  p4: { date: { year: 2026 }, body: STARTER_PROMPTS }, // HotelGuard, RebelHacks 2026
+  p4: {
+    date: { year: 2026 },
+    body: [
+      { type: "heading", text: "The prompt was just Las Vegas" },
+      {
+        type: "paragraph",
+        text: "RebelHacks gave us the theme ‘Las Vegas.’ Pretty vague, lol. We started by asking what problems casino hotels in our city were already dealing with. Human trafficking can happen in hotels, and Las Vegas casino properties had faced lawsuits over allegations of trafficking on site.",
+      },
+      {
+        type: "paragraph",
+        text: "That was the idea behind HotelGuard. We wanted to help prevent trafficking by bringing possible warning signs to security sooner, with enough context for staff to decide how to respond. For hotels, earlier review could also reduce the risk of costly lawsuits over missed warning signs.",
+      },
+      { type: "heading", text: "From a video clip to a room alert" },
+      {
+        type: "paragraph",
+        text: "I built the Python pipeline that took a short window of footage flagged by our YOLOv8 tracker, sampled frames, and sent them in batches for Gemini to analyze. The app combined the frame analyses into a clip summary and showed keyframes that security could review.",
+      },
+      {
+        type: "paragraph",
+        text: "I also built the hotel view in Three.js. Staff could select a floor, see room risk scores as a heat map, and open a room for more detail.",
+      },
+      {
+        type: "image",
+        src: "/media/hotelguard-video-pipeline.svg",
+        alt: "HotelGuard video pipeline with the Python uploader and Three.js room view highlighted. YOLOv8 flags a clip, Gemini analyzes its frames, and Supabase stores the results for staff review.",
+        caption: "Frame analyses are saved as batches arrive. After the last batch, the app gathers those results to produce a clip summary.",
+      },
+      { type: "heading", text: "Keeping the clip together" },
+      {
+        type: "paragraph",
+        text: "The hardest part was keeping enough context once the footage was split across requests. Each frame carried a timestamp and the same clip and room IDs. The uploader sent the last partial batch before asking for a summary, so the app could pull the frames back together and file the result under the right room. Running the uploader in a separate process let tracking continue while Gemini worked.",
+      },
+      { type: "heading", text: "What we could finish in 24 hours" },
+      {
+        type: "paragraph",
+        text: "We could have integrated more hotel booking systems, run more cameras at once, or tested the scoring on a larger set of labeled footage. With 24 hours, I wanted us to be able to show one complete workflow. A flagged clip had to make it through analysis and appear on the right room with evidence someone could review.",
+      },
+      {
+        type: "paragraph",
+        text: "Our sleep schedules took a hit. We got the workflow running before judging and took first place. I learned to decide early what the user needs to be able to do, then protect enough time to test that whole path.",
+      },
+    ],
+  },
   w1: { body: STARTER_PROMPTS }, // CRJ Website
   p2: { body: STARTER_PROMPTS }, // DSA Visualizer
   p3: { body: STARTER_PROMPTS }, // Conway's Game of Life
