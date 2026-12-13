@@ -14,7 +14,7 @@ const RECENT_EXPERIENCE = [
       "Built a real-time C++ telemetry simulator and PySide6 dashboard for 100+ channels, replacing roughly $30K in hardware-dependent range testing.",
     location: "Las Vegas, NV",
     organization: "JT4, LLC",
-    period: "May 2026 - Present",
+    period: "May 2026 – Present",
     role: "Software / Systems Engineer Intern",
   },
   {
@@ -22,7 +22,7 @@ const RECENT_EXPERIENCE = [
       "Built and scaled a Spring Boot backend for a 3.5K+ user pilot, using RabbitMQ, SSE, and Redis to accelerate AI-powered career guidance.",
     location: "Las Vegas, NV",
     organization: "STARS Solution LLC",
-    period: "Nov 2025 - Present",
+    period: "Nov 2025 – Jun 2026",
     role: "Software Engineer Intern",
   },
 ] as const;

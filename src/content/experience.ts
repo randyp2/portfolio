@@ -46,7 +46,7 @@ export const EXPERIENCE_PATH: readonly ExperiencePathItem[] = [
   {
     emblem: "chalkboard",
     organization: "UNLV Academic Success Center",
-    period: "2024 - 2025",
+    period: "2024 – 2025",
     role: "Computer Science Tutor",
     highlights: [
       { title: "Made hard ideas approachable" },
@@ -57,7 +57,7 @@ export const EXPERIENCE_PATH: readonly ExperiencePathItem[] = [
   {
     emblem: "calendar",
     organization: "Bit2Byte · for CRJ Services LLC",
-    period: "2024 - 2025",
+    period: "Nov 2025 – Present",
     role: "Lead Full-Stack Developer",
     highlights: [
       { title: "Co-founded the Bit2Byte club" },
@@ -69,7 +69,7 @@ export const EXPERIENCE_PATH: readonly ExperiencePathItem[] = [
   {
     emblem: "star",
     organization: "STARS Solution LLC",
-    period: "Nov 2025 - Present",
+    period: "Nov 2025 – Jun 2026",
     role: "Software Engineer Intern",
     highlights: [
       { figure: "3x", title: "Faster institution search" },
@@ -80,7 +80,7 @@ export const EXPERIENCE_PATH: readonly ExperiencePathItem[] = [
   {
     emblem: "antenna",
     organization: "JT4, LLC · Telemetry Team",
-    period: "May 2026 - Present",
+    period: "May 2026 – Present",
     role: "Software / Systems Engineering Intern",
     highlights: [
       { figure: "$30K", title: "Hardware cost avoided" },
