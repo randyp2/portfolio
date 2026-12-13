@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import Arrow from "./Arrow";
-import { SimplePhysics } from "../physics/SimplePhysics";
-import { BALL_RADIUS, MAX_LAUNCH_SPEED } from "../typesConstants";
+import LaunchScratchWork, { type LaunchScratchSample } from "./LaunchScratchWork";
+import { readLaunchScratchValues, type LaunchScratchValues } from "./launchScratchReel";
+import type { SimplePhysics } from "../physics/SimplePhysics";
+import { BALL_RADIUS } from "../typesConstants";
 import thudSound from "../assets/ball-thud.mp3";
 import { useWorldStore } from "../state/useWorldStore";
 
@@ -12,69 +14,47 @@ interface BallProps {
   isScrolling?: boolean;
 }
 
+interface ReleasedNotes {
+  sample: LaunchScratchSample;
+  values: LaunchScratchValues;
+  left: number;
+  top: number;
+}
+
+type ScratchNotes =
+  | { phase: "settled"; sample: LaunchScratchSample }
+  | { phase: "released"; notes: ReleasedNotes };
+
+const SCRATCH_RESULT_DELAY_MS = 350;
+
 const Ball: React.FC<BallProps> = ({
   physics,
   onLaunch,
   ballRef,
   isScrolling = false,
 }) => {
-  const [isDragging, setIsDragging] = useState(false);
   const [hasBeenInteractedWith, setHasBeenInteractedWith] =
     useState(false);
-  const [dragStartPos, setDragStartPos] = useState({ x: 0, y: 0 });
-  const [currentMouse, setCurrentMouse] = useState({ x: 0, y: 0 });
+  const dragStartRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   // Brief glow after launch; local so it does not re-render the world
   const [isLaunching, setIsLaunching] = useState(false);
+  const [scratchNotes, setScratchNotes] = useState<ScratchNotes | null>(null);
   const launchTimeoutRef = useRef<number>(0);
   const isLightboxOpen = useWorldStore((state) => state.isLightboxOpen);
+  const ballLaunch = useWorldStore((state) => state.isLightboxOpen ? null : state.ballLaunch);
 
+  const clearDrag = useCallback(() => {
+    dragStartRef.current = null;
+    useWorldStore.getState().setBallPull(null);
+  }, []);
 
-  const handlePointerDown = (e: React.PointerEvent) => {
-    // Disable dragging when lightbox is open
-    if (isLightboxOpen) return;
+  const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (isLightboxOpen || event.button !== 0 || dragStartRef.current) return;
 
+    dragStartRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    setScratchNotes(null);
     setHasBeenInteractedWith(true);
-    setIsDragging(true);
-
-    // Save mouse start position for consistent coordinate space
-    // Both dragStartPos and currentMouse use clientX/clientY
-    setDragStartPos({ x: e.clientX, y: e.clientY });
-    setCurrentMouse({ x: e.clientX, y: e.clientY });
   };
-
-  const handlePointerMove = useCallback(
-    (e: PointerEvent) => {
-      if (!isDragging) return;
-      setCurrentMouse({ x: e.clientX, y: e.clientY }); // Update current mouse position
-    },
-    [isDragging],
-  );
-
-  const handlePointerUp = useCallback(() => {
-    if (!isDragging) return;
-
-    // Calculate launch vector (opposite of drag direction)
-    const dx: number = dragStartPos.x - currentMouse.x; // vx = x0 - x1
-    const dy: number = dragStartPos.y - currentMouse.y; // vy = y0 - y1
-
-    // Magnitude of velocity vector
-    let magnitude: number = Math.sqrt(dx * dx + dy * dy); // v = sqrt(vx^2 + vy^2)
-    // Scale drag distance to velocity (pixels/sec) - multiply by 12 to get good feel
-    magnitude = Math.min(magnitude * 12, MAX_LAUNCH_SPEED); // Cap at max speed
-    const theta: number = Math.atan2(dy, dx); // angle of vector
-
-    const vx = magnitude * Math.cos(theta);
-    const vy = magnitude * Math.sin(theta);
-
-    onLaunch(vx, vy);
-    setIsDragging(false);
-
-    setIsLaunching(true);
-    window.clearTimeout(launchTimeoutRef.current);
-    launchTimeoutRef.current = window.setTimeout(() => {
-      setIsLaunching(false);
-    }, 400);
-  }, [isDragging, dragStartPos, currentMouse, onLaunch]);
 
   // Sound effect on collision (muted when scrolling)
   useEffect(() => {
@@ -117,36 +97,84 @@ const Ball: React.FC<BallProps> = ({
 
   useEffect(() => () => window.clearTimeout(launchTimeoutRef.current), []);
 
-  // Attach/detach global pointer move/up listeners when dragging
   useEffect(() => {
-    if (!isDragging) return;
-    window.addEventListener("pointermove", handlePointerMove);
-    window.addEventListener("pointerup", handlePointerUp);
-    return () => {
-      window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("pointerup", handlePointerUp);
+    if (!ballLaunch) return;
+    const timeout = window.setTimeout(() => {
+      const { ballLaunch: currentLaunch, ballY } = useWorldStore.getState();
+      if (currentLaunch !== ballLaunch) return;
+      setScratchNotes({
+        phase: "settled",
+        sample: { launch: ballLaunch, ballY, floorY: physics.worldHeight, gravity: physics.ballGravityY },
+      });
+    }, SCRATCH_RESULT_DELAY_MS);
+    return () => window.clearTimeout(timeout);
+  }, [ballLaunch, physics]);
+
+  useEffect(() => {
+    if (isLightboxOpen) return;
+
+    const updatePull = (event: PointerEvent): boolean => {
+      const dragStart = dragStartRef.current;
+      if (dragStart?.pointerId !== event.pointerId) return false;
+      useWorldStore.getState().setBallPull({
+        x: dragStart.x - event.clientX,
+        y: dragStart.y - event.clientY,
+      });
+      return true;
     };
-  }, [isDragging, handlePointerMove, handlePointerUp]);
 
-  // Get ball center position from the ref for arrow drawing
-  const getBallCenter = () => {
-    if (!ballRef.current) return { x: 0, y: 0 };
-    const rect = ballRef.current.getBoundingClientRect();
-    return { x: rect.left + BALL_RADIUS, y: rect.top + BALL_RADIUS };
-  };
+    const release = (event: PointerEvent) => {
+      if (!updatePull(event)) return;
+      const { ballLaunch: launch, ballY } = useWorldStore.getState();
+      const ball = ballRef.current;
+      if (launch && ball) {
+        const rect = ball.getBoundingClientRect();
+        const values = readLaunchScratchValues(ball);
+        const sample = { launch, ballY, floorY: physics.worldHeight, gravity: physics.ballGravityY };
+        setScratchNotes((current) => ({
+          phase: "released",
+          notes: {
+            left: rect.left + rect.width / 2,
+            top: rect.top + ball.clientTop,
+            values,
+            sample: current?.phase === "settled" ? current.sample : sample,
+          },
+        }));
+      }
+      clearDrag();
+      onLaunch(launch?.vx ?? 0, launch?.vy ?? 0);
 
-  // Calculate arrow: starts at ball center, points opposite to drag direction
-  const ballCenter = getBallCenter();
-  const dragDeltaX = currentMouse.x - dragStartPos.x;
-  const dragDeltaY = currentMouse.y - dragStartPos.y;
-  const arrowEndX = ballCenter.x - dragDeltaX;
-  const arrowEndY = ballCenter.y - dragDeltaY;
+      setIsLaunching(true);
+      window.clearTimeout(launchTimeoutRef.current);
+      launchTimeoutRef.current = window.setTimeout(() => setIsLaunching(false), 400);
+    };
+
+    const cancel = (event: PointerEvent) => {
+      if (dragStartRef.current?.pointerId === event.pointerId) clearDrag();
+    };
+
+    window.addEventListener("pointermove", updatePull);
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", cancel);
+    window.addEventListener("blur", clearDrag);
+    return () => {
+      window.removeEventListener("pointermove", updatePull);
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", cancel);
+      window.removeEventListener("blur", clearDrag);
+      clearDrag();
+    };
+  }, [ballRef, physics, isLightboxOpen, clearDrag, onLaunch]);
+
+  const ballRect = ballLaunch ? ballRef.current?.getBoundingClientRect() : undefined;
+  const sample = scratchNotes?.phase === "settled" ? scratchNotes.sample : undefined;
+  const releasedNotes = scratchNotes?.phase === "released" ? scratchNotes.notes : null;
 
   return (
     <>
       <div
         ref={ballRef}
-        className="portfolio-ball absolute cursor-grab select-none rounded-full border border-secondary-foreground bg-primary active:cursor-grabbing"
+        className="portfolio-ball absolute cursor-grab touch-none select-none rounded-full border border-secondary-foreground bg-primary active:cursor-grabbing"
         data-unused={!hasBeenInteractedWith}
         style={{
           width: `${BALL_RADIUS * 2}px`,
@@ -161,15 +189,34 @@ const Ball: React.FC<BallProps> = ({
           transition: "box-shadow 0.3s",
         }}
         onPointerDown={handlePointerDown}
-      />
-      {isDragging && (
+      >
+        {ballLaunch && (
+          <LaunchScratchWork launch={ballLaunch} physics={physics} sample={sample} />
+        )}
+      </div>
+      {ballLaunch && ballRect && (
         <Arrow
-          startX={ballCenter.x}
-          startY={ballCenter.y}
-          endX={arrowEndX}
-          endY={arrowEndY}
-          isVisible={isDragging}
+          startX={ballRect.left + BALL_RADIUS}
+          startY={ballRect.top + BALL_RADIUS}
+          endX={ballRect.left + BALL_RADIUS + ballLaunch.offset.x}
+          endY={ballRect.top + BALL_RADIUS + ballLaunch.offset.y}
+          isVisible
         />
+      )}
+      {releasedNotes && (
+        <div
+          className="launch-scratch-release"
+          style={{ left: releasedNotes.left, top: releasedNotes.top }}
+          aria-hidden="true"
+          onAnimationEnd={() => setScratchNotes(null)}
+        >
+          <LaunchScratchWork
+            launch={releasedNotes.sample.launch}
+            physics={physics}
+            sample={releasedNotes.sample}
+            frozenValues={releasedNotes.values}
+          />
+        </div>
       )}
     </>
   );

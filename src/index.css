@@ -415,6 +415,127 @@
   z-index: 30;
 }
 
+.launch-scratch-work {
+  position: absolute;
+  bottom: calc(100% + 4.5rem);
+  left: 50%;
+  display: grid;
+  width: 26rem;
+  justify-items: start;
+  color: var(--terminal-text);
+  font-family: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+  font-size: 1.65rem;
+  line-height: 1.2;
+  text-align: left;
+  text-shadow: 0 1px 4px var(--terminal-ink);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.launch-scratch-work > * {
+  animation: launch-scratch-write 240ms steps(16, end) both;
+}
+
+.launch-scratch-work > :nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.launch-scratch-work > strong {
+  color: var(--terminal-green-bright);
+  animation-delay: 180ms;
+}
+
+.launch-scratch-number {
+  display: inline-block;
+  height: 1lh;
+  min-inline-size: 5ch;
+  overflow: clip;
+  text-align: right;
+  vertical-align: bottom;
+}
+
+.launch-scratch-reel {
+  --launch-scratch-roll-duration: 840ms;
+  display: block;
+  transform: translateY(calc(1lh - 100%));
+}
+
+.launch-scratch-reel[data-rolling="true"] {
+  animation: launch-scratch-roll var(--launch-scratch-roll-duration) cubic-bezier(0.33, 0.25, 0.46, 1) both;
+}
+
+.launch-scratch-reel > span {
+  display: block;
+}
+
+.launch-scratch-work > :nth-child(2) .launch-scratch-reel {
+  animation-delay: 50ms;
+}
+
+.launch-scratch-work > strong .launch-scratch-reel {
+  animation-delay: 100ms;
+}
+
+.launch-scratch-release {
+  position: absolute;
+  z-index: 30;
+  pointer-events: none;
+  animation: launch-scratch-drift 650ms ease-out both;
+}
+
+.launch-scratch-release .launch-scratch-work > *,
+.launch-scratch-release .launch-scratch-reel {
+  animation: none;
+}
+
+@keyframes launch-scratch-write {
+  from { clip-path: inset(0 100% -0.4rem 0); }
+  to { clip-path: inset(0 0 -0.4rem 0); }
+}
+
+@keyframes launch-scratch-roll {
+  from { transform: translateY(0); }
+}
+
+@keyframes launch-scratch-row-nudge {
+  from { transform: translateY(0.18em); }
+  to { transform: translateY(0); }
+}
+
+@keyframes launch-scratch-drift {
+  to {
+    opacity: 0;
+    transform: translateY(-1.75rem);
+  }
+}
+
+@keyframes launch-scratch-fade {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launch-scratch-work > * {
+    animation: none;
+  }
+
+  .launch-scratch-reel[data-rolling="true"] {
+    animation-timing-function: steps(var(--launch-scratch-reel-steps));
+  }
+
+  .launch-scratch-reel[data-rolling="true"] > span {
+    animation: launch-scratch-row-nudge
+      calc(var(--launch-scratch-roll-duration) / var(--launch-scratch-reel-steps))
+      ease-out var(--launch-scratch-reel-steps) both;
+    animation-delay: inherit;
+  }
+
+  .launch-scratch-release {
+    animation: launch-scratch-fade 250ms ease-out both;
+  }
+}
+
 .world-floor-line {
   position: absolute;
   right: 0;

@@ -74,8 +74,13 @@ export const useWorldStore = create<WorldState>((set, get) => ({
     setSections: (sections: Record<SectionId, { x: number }>) => set({ sections }),
     setLightboxOpen: (isOpen: boolean) => set({ isLightboxOpen: isOpen }),
     setBallPull: (offset) => {
-        const ballLaunch = offset && (offset.x || offset.y) ? calculateBallLaunch(offset) : null;
-        if (ballLaunch || get().ballLaunch) set({ ballLaunch });
+        const currentLaunch = get().ballLaunch;
+        if (!offset || (offset.x === 0 && offset.y === 0)) {
+            if (currentLaunch) set({ ballLaunch: null });
+            return;
+        }
+        if (currentLaunch?.offset.x === offset.x && currentLaunch.offset.y === offset.y) return;
+        set({ ballLaunch: calculateBallLaunch(offset) });
     },
     requestPan: (x: number, isHeld: boolean) => set({ panRequest: { x, isHeld } }),
     recordColliderHit: (title: string) => set((state) => ({

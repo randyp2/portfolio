@@ -161,6 +161,11 @@ export class SimplePhysics {
     this.ballGravityScale = scale;
   }
 
+  /** The current downward acceleration in pixels per second squared. */
+  get ballGravityY(): number {
+    return GRAVITY_Y * this.ballGravityScale;
+  }
+
   /**
    * Reports whether the ball has stopped moving and can skip integration work.
    */
@@ -247,7 +252,7 @@ export class SimplePhysics {
     if (this.isGrounded) {
       this.updateGroundedBall(dt, radius);
     } else {
-      const gravityY = GRAVITY_Y * this.ballGravityScale;
+      const gravityY = this.ballGravityY;
       this.t += dt; // advance time in seconds
       const { x0, y0, vx0, vy0 } = this.launch;
 
