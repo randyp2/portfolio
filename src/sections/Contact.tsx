@@ -12,6 +12,7 @@ import Scoreboard from "../components/contact/Scoreboard";
 import { useBasketDetection } from "../hooks/useBasketDetection";
 import type { ColliderBoundsHandler } from "../hooks/useColliderBounds";
 import { useRangeOpacity } from "../hooks/useWorldFocus";
+import { recordBasket } from "../state/runStats";
 import { useWorldStore } from "../state/useWorldStore";
 import { WORLD_FLOOR_OFFSET } from "../typesConstants";
 
@@ -83,6 +84,7 @@ const Contact: React.FC<ContactProps> = ({
   const handleBasket = useCallback(
     (isSwish: boolean) => {
       setScore((current) => current + POINTS_PER_BASKET);
+      recordBasket();
       setFlash(isSwish ? "NOTHING BUT NET!" : "BUCKET!");
       window.clearTimeout(flashTimerRef.current);
       flashTimerRef.current = window.setTimeout(() => setFlash(null), BASKET_FLASH_MS);

@@ -5,6 +5,7 @@ import {
   useColliderBounds,
   type ColliderBoundsHandler,
 } from "../../hooks/useColliderBounds";
+import { recordLevel } from "../../state/runStats";
 import { useWorldStore } from "../../state/useWorldStore";
 import CountUp from "./CountUp";
 import PixelEmblem from "./PixelEmblem";
@@ -91,10 +92,13 @@ const ExperienceStop: React.FC<ExperienceStopProps> = ({
     layoutKey,
   );
 
-  // The boot-in plays once, the first time the level comes on screen
+  // The boot-in plays once, the first time the level comes on screen. Every
+  // arrival counts the level for the run, so a fresh run counts it again.
   useEffect(() => {
-    if (isInWorld && isFocusInSlot) setHasArrivedInWorld(true);
-  }, [isFocusInSlot, isInWorld]);
+    if (!isInWorld || !isFocusInSlot) return;
+    setHasArrivedInWorld(true);
+    recordLevel(level);
+  }, [isFocusInSlot, isInWorld, level]);
 
   useEffect(() => {
     if (roleHit === undefined || shouldReduceMotion) return;

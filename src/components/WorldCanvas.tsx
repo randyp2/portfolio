@@ -29,6 +29,7 @@ import {
 } from "../typesConstants";
 import Ball from "./Ball";
 import { applyBallSpin } from "./ballSprite";
+import { recordBallTravel, recordShot } from "../state/runStats";
 import StarField from "./StarField";
 import Intro from "../sections/Intro";
 import About from "../sections/About";
@@ -235,6 +236,12 @@ const WorldCanvas: React.FC = () => {
         physicsRef.current.update(dt); // Update position/physics of ball
 
         const pos: PhysicsEntity = physicsRef.current.body; // Get new position of ball
+        recordBallTravel(
+          Math.hypot(
+            pos.x - liveBallPositionRef.current.x,
+            pos.y - liveBallPositionRef.current.y,
+          ),
+        );
         liveBallPositionRef.current.x = pos.x;
         liveBallPositionRef.current.y = pos.y;
 
@@ -430,6 +437,7 @@ const WorldCanvas: React.FC = () => {
     cameraModeRef.current = "follow";
     isPanHeldRef.current = false;
     physicsRef.current?.setVelocity(vx, vy);
+    if (vx !== 0 || vy !== 0) recordShot();
   }, []);
 
   /** @brief Pan the camera by a relative amount from wheel/keyboard input. */
@@ -523,7 +531,10 @@ const WorldCanvas: React.FC = () => {
           onBoundsChange={handleColliderBounds}
         />
 
-        <Thanks centerX={dynamicSections.thanks.x} />
+        <Thanks
+          centerX={dynamicSections.thanks.x}
+          viewportWidth={viewportWidth}
+        />
       </div>
 
       <div

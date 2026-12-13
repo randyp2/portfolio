@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { ABOUT_LINKS } from "../../content/about";
+import { CONTACT_EMAIL } from "../../content/contact";
 import { useCopyEmail } from "../../hooks/useCopyEmail";
 import { RESUME_URL } from "../../lib/resume";
 
-const CONTACT_EMAIL = "rpahang2@gmail.com";
 const RESUME_FILE_NAME = "Randy-Pahang-II-Resume.pdf";
 const SHOT_CLOCK_SECONDS = 24;
 const SOCIAL_LABELS: ReadonlySet<string> = new Set(["LinkedIn", "GitHub"]);
