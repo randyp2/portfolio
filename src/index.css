@@ -37,6 +37,10 @@
   --terminal-line: color-mix(in srgb, var(--terminal-green) 28%, transparent);
   --terminal-line-strong: color-mix(in srgb, var(--terminal-green) 62%, transparent);
   --terminal-glow: color-mix(in srgb, var(--terminal-green) 20%, transparent);
+  /* Pixel basketball */
+  --ball-leather: #ff9e64;
+  --ball-seam: #3a1d10;
+  --ball-highlight: #ffc777;
 
   --background: var(--terminal-black);
   --foreground: var(--terminal-text);
@@ -490,7 +494,7 @@
 .portfolio-ball::after {
   position: absolute;
   inset: -0.6rem;
-  border: 1px solid var(--terminal-green-bright);
+  border: 1px solid var(--ball-leather);
   border-radius: 50%;
   opacity: 0;
   pointer-events: none;
@@ -504,6 +508,28 @@
 .portfolio-ball {
   z-index: 30;
 }
+
+.portfolio-ball-skin {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform: rotate(var(--ball-spin, 0deg));
+}
+
+.portfolio-ball-leather {
+  fill: var(--ball-leather);
+}
+
+.portfolio-ball-seam {
+  fill: var(--ball-seam);
+}
+
+.portfolio-ball-highlight {
+  fill: var(--ball-highlight);
+}
+
 .launch-scratch-work {
   /* Gap between the ball's center line and the near edge of the notes */
   --launch-scratch-shift: 1.75rem;
@@ -1036,12 +1062,13 @@
   left: calc(23.32% - 1.05rem);
   width: 2.1rem;
   height: 2.1rem;
-  border: 1px solid var(--terminal-green-bright);
   border-radius: 50%;
-  background: var(--terminal-green);
-  box-shadow:
-    0 0 28px color-mix(in srgb, var(--terminal-green) 72%, transparent),
-    inset 0 0 7px rgba(255, 255, 255, 0.42);
+  /* Matches the pixel basketball: leather with crossed seams */
+  background:
+    linear-gradient(var(--ball-seam), var(--ball-seam)) center / 100% 3px no-repeat,
+    linear-gradient(var(--ball-seam), var(--ball-seam)) center / 3px 100% no-repeat,
+    var(--ball-leather);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--ball-leather) 55%, transparent);
   animation: ball-tutorial-launch 4.8s ease-in-out infinite;
 }
 
@@ -4337,18 +4364,16 @@ a:focus-visible {
   0%,
   100% {
     box-shadow:
-      0 0 28px color-mix(in srgb, var(--terminal-green) 58%, transparent),
-      0 0 8px color-mix(in srgb, var(--terminal-green-bright) 72%, transparent),
-      inset 0 0 8px rgba(255, 255, 255, 0.35);
+      0 0 28px color-mix(in srgb, var(--ball-leather) 45%, transparent),
+      0 0 8px color-mix(in srgb, var(--ball-leather) 60%, transparent);
     filter: brightness(1);
   }
 
   50% {
     box-shadow:
-      0 0 76px color-mix(in srgb, var(--terminal-green) 92%, transparent),
-      0 0 30px color-mix(in srgb, var(--terminal-green-bright) 98%, transparent),
-      inset 0 0 12px rgba(255, 255, 255, 0.65);
-    filter: brightness(1.28);
+      0 0 76px color-mix(in srgb, var(--ball-leather) 85%, transparent),
+      0 0 30px color-mix(in srgb, var(--ball-leather) 95%, transparent);
+    filter: brightness(1.2);
   }
 }
 
@@ -4512,7 +4537,7 @@ a:focus-visible {
 
   .portfolio-ball[data-unused="true"] {
     animation: none;
-    outline: 2px solid var(--terminal-green-bright);
+    outline: 2px solid var(--ball-leather);
     outline-offset: 0.35rem;
   }
 

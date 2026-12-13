@@ -8,6 +8,38 @@ import { BALL_RADIUS } from "../typesConstants";
 import thudSound from "../assets/ball-thud.mp3";
 import { useStore } from "zustand";
 import type { BallAimStore } from "./ballAimStore";
+import { BALL_SPRITE, BALL_SPRITE_SIZE } from "./ballSprite";
+
+const SPRITE_CLASS: Readonly<Record<string, string>> = {
+  O: "portfolio-ball-leather",
+  D: "portfolio-ball-seam",
+  H: "portfolio-ball-highlight",
+};
+
+/** Pixel basketball; rotates with the --ball-spin variable set each frame. */
+const BallSkin: React.FC = () => (
+  <svg
+    className="portfolio-ball-skin"
+    viewBox={`0 0 ${BALL_SPRITE_SIZE} ${BALL_SPRITE_SIZE}`}
+    shapeRendering="crispEdges"
+    aria-hidden="true"
+  >
+    {BALL_SPRITE.flatMap((row, y) =>
+      Array.from(row).map((cell, x) =>
+        SPRITE_CLASS[cell] ? (
+          <rect
+            key={`${x}-${y}`}
+            className={SPRITE_CLASS[cell]}
+            x={x}
+            y={y}
+            width={1.04}
+            height={1.04}
+          />
+        ) : null,
+      ),
+    )}
+  </svg>
+);
 
 interface BallProps {
   physics: SimplePhysics;
@@ -239,7 +271,7 @@ const Ball: React.FC<BallProps> = ({
     <>
       <div
         ref={ballRef}
-        className="portfolio-ball absolute cursor-grab touch-none select-none rounded-full border border-secondary-foreground bg-primary active:cursor-grabbing"
+        className="portfolio-ball absolute cursor-grab touch-none select-none rounded-full active:cursor-grabbing"
         data-unused={!hasBeenInteractedWith}
         style={{
           width: `${BALL_RADIUS * 2}px`,
@@ -249,12 +281,13 @@ const Ball: React.FC<BallProps> = ({
           willChange: "transform",
           // NO transform here - animation loop controls it exclusively to prevent ghost image on re-render
           boxShadow: isLaunching
-            ? "0 0 70px color-mix(in srgb, var(--primary) 80%, transparent), 0 0 28px var(--primary), inset 0 0 10px rgba(255,255,255,0.5)"
-            : "0 0 32px color-mix(in srgb, var(--primary) 65%, transparent), 0 0 8px color-mix(in srgb, var(--secondary-foreground) 80%, transparent), inset 0 0 8px rgba(255,255,255,0.35)",
+            ? "0 0 70px color-mix(in srgb, var(--ball-leather) 75%, transparent), 0 0 24px var(--ball-leather)"
+            : "0 0 30px color-mix(in srgb, var(--ball-leather) 45%, transparent), 0 0 8px color-mix(in srgb, var(--ball-leather) 60%, transparent)",
           transition: "box-shadow 0.3s",
         }}
         onPointerDown={handlePointerDown}
       >
+        <BallSkin />
         {ballLaunch && (
           <LaunchScratchWork
             aimStore={aimStore}

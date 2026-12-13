@@ -28,6 +28,7 @@ import {
   WORLD_FLOOR_OFFSET,
 } from "../typesConstants";
 import Ball from "./Ball";
+import { applyBallSpin } from "./ballSprite";
 import StarField from "./StarField";
 import Intro from "../sections/Intro";
 import About from "../sections/About";
@@ -279,6 +280,7 @@ const WorldCanvas: React.FC = () => {
         if (ballRef.current) {
           const ballScreenX = pos.x + viewportCenterX - clampedCameraX;
           ballRef.current.style.transform = `translate3d(${ballScreenX - BALL_RADIUS}px, ${pos.y - BALL_RADIUS}px, 0)`;
+          applyBallSpin(ballRef.current, pos.x, BALL_RADIUS);
         }
 
         // Update block positions directly via DOM (60fps smooth animation)

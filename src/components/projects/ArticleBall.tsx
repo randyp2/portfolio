@@ -8,6 +8,7 @@ import React, {
 import { SimplePhysics } from "../../physics/SimplePhysics";
 import { BALL_RADIUS } from "../../typesConstants";
 import Ball from "../Ball";
+import { applyBallSpin } from "../ballSprite";
 import { createBallAimStore } from "../ballAimStore";
 
 /** Gap between the bottom of the page and the floor the ball rests on. */
@@ -89,11 +90,14 @@ const ArticleBall: React.FC<ArticleBallProps> = ({ contentKey }) => {
   const [physics] = useState(() => new SimplePhysics(0, 0, BALL_RADIUS, 0, 0, 0));
 
   const placeBall = useCallback(() => {
+    const ball = ballRef.current;
+    if (!ball) return;
     const { x, y } = physics.body;
-    ballRef.current?.style.setProperty(
+    ball.style.setProperty(
       "transform",
       `translate3d(${x + physics.viewportCenterX - BALL_RADIUS}px, ${y - BALL_RADIUS}px, 0)`,
     );
+    applyBallSpin(ball, x, BALL_RADIUS);
   }, [physics]);
 
   /**
