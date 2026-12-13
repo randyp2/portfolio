@@ -195,6 +195,15 @@
   outline: none;
 }
 
+.project-overlay-close svg {
+  transition: transform 220ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.project-overlay-close:hover svg,
+.project-overlay-close:focus-visible svg {
+  transform: rotate(90deg);
+}
+
 .project-overlay-close svg,
 .project-overlay-links svg,
 .project-overlay-play svg {
@@ -230,6 +239,15 @@
   background: var(--terminal-green);
   color: var(--terminal-black);
   outline: none;
+}
+
+.project-overlay-play svg {
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.project-overlay-play:hover svg,
+.project-overlay-play:focus-visible svg {
+  transform: scale(1.2);
 }
 
 .project-overlay-body {
@@ -283,17 +301,43 @@
   gap: 0.45rem;
   padding: 0.55rem 0.9rem;
   border: 1px solid var(--terminal-line-strong);
+  /* Fill wipes in from the left in pixel steps on hover */
+  background: linear-gradient(var(--terminal-green), var(--terminal-green))
+    no-repeat left / 0% 100%;
   color: var(--terminal-text);
   font-size: 0.9rem;
   text-decoration: none;
-  transition: border-color 160ms ease, color 160ms ease;
+  transition:
+    background-size 240ms steps(6, end),
+    border-color 160ms ease,
+    color 120ms steps(1, end) 120ms;
 }
 
 .project-overlay-links a:hover,
 .project-overlay-links a:focus-visible {
   border-color: var(--terminal-green);
-  color: var(--terminal-green-bright);
+  background-size: 100% 100%;
+  color: var(--terminal-black);
   outline: none;
+}
+
+.project-overlay-links a:active {
+  transform: translateY(1px);
+}
+
+.project-overlay-links svg {
+  transition: transform 180ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* External links point "away"; GitHub just lifts */
+.project-overlay-links a:hover .lucide-external-link,
+.project-overlay-links a:focus-visible .lucide-external-link {
+  transform: translate(2px, -2px);
+}
+
+.project-overlay-links a:hover .lucide-github,
+.project-overlay-links a:focus-visible .lucide-github {
+  transform: translateY(-2px) rotate(-8deg);
 }
 
 .project-overlay-nav {
@@ -344,6 +388,18 @@
 .project-overlay-nav svg {
   width: 1.25rem;
   height: 1.25rem;
+  transition: transform 180ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/* Chevrons lean toward the project they lead to */
+.project-overlay-nav button:first-child:hover svg,
+.project-overlay-nav button:first-child:focus-visible svg {
+  transform: translateX(-4px);
+}
+
+.project-overlay-nav button:last-child:hover svg,
+.project-overlay-nav button:last-child:focus-visible svg {
+  transform: translateX(4px);
 }
 
 @media (max-width: 900px) {
@@ -363,7 +419,11 @@
 @media (prefers-reduced-motion: reduce) {
   .project-exhibit-screen,
   .project-exhibit-title,
-  .project-overlay-links a {
+  .project-overlay-links a,
+  .project-overlay-links svg,
+  .project-overlay-close svg,
+  .project-overlay-play svg,
+  .project-overlay-nav svg {
     transition: none;
   }
 }
