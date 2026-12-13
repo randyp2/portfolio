@@ -1,0 +1,369 @@
+/*
+ * Projects showcase: screens standing on the world floor, plus the project
+ * overlay. Kept separate from index.css; uses the shared theme tokens only.
+ */
+
+.projects-showcase {
+  position: absolute;
+  top: 0;
+  height: 100vh;
+}
+
+/* Mirrors the Experience heading's type; sits lower to clear the navbar */
+.projects-showcase-heading {
+  position: absolute;
+  top: clamp(5.5rem, 13vh, 8rem);
+  left: clamp(2.5rem, 4vw, 5rem);
+  margin: 0;
+  color: var(--terminal-green);
+  font-family: var(--font-pixel);
+  font-size: clamp(5rem, 8vw, 10rem);
+  font-weight: 700;
+  line-height: 0.82;
+  letter-spacing: -0.05em;
+  pointer-events: none;
+}
+
+/* ---------- Exhibit: screen, caption, stand ---------- */
+
+.project-exhibit {
+  position: absolute;
+  /* bottom is set inline from WORLD_FLOOR_OFFSET so stands meet the floor */
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.project-exhibit-button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.project-exhibit-screen {
+  position: relative;
+  padding: 6px;
+  border: 1px solid var(--terminal-line-strong);
+  background: var(--terminal-ink);
+  transform-origin: 50% 100%;
+  transition: border-color 160ms ease;
+}
+
+.project-media-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--terminal-black);
+}
+
+.project-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
+
+.project-exhibit-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.project-exhibit-title {
+  color: var(--terminal-text);
+  font-family: var(--font-pixel);
+  font-size: 1.35rem;
+  line-height: 1.1;
+  transition: color 160ms ease;
+}
+
+.project-exhibit[data-featured="true"] .project-exhibit-title {
+  font-size: 1.9rem;
+}
+
+.project-exhibit-status {
+  color: var(--terminal-green-bright);
+  font-family: var(--font-readable);
+  font-size: 0.8rem;
+}
+
+.project-exhibit-description {
+  color: var(--terminal-muted);
+  font-family: var(--font-readable);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.project-exhibit-stand {
+  position: relative;
+  display: block;
+  align-self: center;
+  width: 1px;
+  margin-top: 0.85rem;
+  background: var(--terminal-line-strong);
+}
+
+.project-exhibit-stand::after {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 2.5rem;
+  height: 1px;
+  background: var(--terminal-line-strong);
+  content: "";
+  transform: translateX(-50%);
+}
+
+.project-exhibit-button:hover .project-exhibit-screen,
+.project-exhibit-button:focus-visible .project-exhibit-screen {
+  border-color: var(--terminal-green);
+}
+
+.project-exhibit-button:hover .project-exhibit-title,
+.project-exhibit-button:focus-visible .project-exhibit-title {
+  color: var(--terminal-green-bright);
+}
+
+.project-exhibit-button:focus-visible {
+  outline: 1px dashed var(--terminal-green);
+  outline-offset: 6px;
+}
+
+/* ---------- Overlay ---------- */
+
+.project-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 3vw, 2.5rem);
+}
+
+.project-overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--terminal-ink) 86%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.project-overlay-panel {
+  position: relative;
+  display: grid;
+  grid-template-areas:
+    "media body"
+    "nav nav";
+  grid-template-columns: minmax(0, 1.45fr) minmax(19rem, 1fr);
+  gap: clamp(1.25rem, 2.5vw, 2.5rem);
+  width: min(78rem, 100%);
+  max-height: 100%;
+  padding: clamp(1.25rem, 2.5vw, 2.25rem);
+  overflow-y: auto;
+  border: 1px solid var(--terminal-line-strong);
+  background: var(--terminal-black);
+}
+
+.project-overlay-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--terminal-muted);
+  font-family: var(--font-readable);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.project-overlay-close:hover,
+.project-overlay-close:focus-visible {
+  border-color: var(--terminal-line-strong);
+  color: var(--terminal-text);
+  outline: none;
+}
+
+.project-overlay-close svg,
+.project-overlay-links svg,
+.project-overlay-play svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.project-overlay-media {
+  grid-area: media;
+  align-self: start;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--terminal-line-strong);
+}
+
+.project-overlay-play {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--terminal-green);
+  background: var(--terminal-ink);
+  color: var(--terminal-text);
+  font-family: var(--font-readable);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.project-overlay-play:hover,
+.project-overlay-play:focus-visible {
+  background: var(--terminal-green);
+  color: var(--terminal-black);
+  outline: none;
+}
+
+.project-overlay-body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 2.25rem;
+  font-family: var(--font-readable);
+}
+
+.project-overlay-title {
+  margin: 0;
+  color: var(--terminal-text);
+  font-family: var(--font-pixel);
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  line-height: 1;
+}
+
+.project-overlay-status {
+  margin: -0.4rem 0 0;
+  color: var(--terminal-green-bright);
+  font-size: 0.9rem;
+}
+
+.project-overlay-details {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--terminal-text);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.project-overlay-stack {
+  margin: 0;
+  color: var(--terminal-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.project-overlay-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
+.project-overlay-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--terminal-line-strong);
+  color: var(--terminal-text);
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.project-overlay-links a:hover,
+.project-overlay-links a:focus-visible {
+  border-color: var(--terminal-green);
+  color: var(--terminal-green-bright);
+  outline: none;
+}
+
+.project-overlay-nav {
+  grid-area: nav;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--terminal-line);
+}
+
+.project-overlay-nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: var(--terminal-text);
+  font-family: var(--font-pixel);
+  font-size: 1.05rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.project-overlay-nav button:last-child {
+  text-align: right;
+}
+
+.project-overlay-nav button > span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.project-overlay-nav-hint {
+  color: var(--terminal-muted);
+  font-family: var(--font-readable);
+  font-size: 0.75rem;
+}
+
+.project-overlay-nav button:hover,
+.project-overlay-nav button:focus-visible {
+  color: var(--terminal-green-bright);
+  outline: none;
+}
+
+.project-overlay-nav svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+@media (max-width: 900px) {
+  .project-overlay-panel {
+    grid-template-areas:
+      "media"
+      "body"
+      "nav";
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-overlay-body {
+    padding-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-exhibit-screen,
+  .project-exhibit-title,
+  .project-overlay-links a {
+    transition: none;
+  }
+}

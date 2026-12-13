@@ -581,7 +581,6 @@ function ImageLightbox({
                       className={cn(
                         "px-2 py-0.5 text-xs font-medium rounded-full whitespace-nowrap",
                         currentProject.status === "Finished" ||
-                          currentProject.status === "Current Internship" ||
                           currentProject.status === "1st Place"
                           ? "bg-primary/20 text-primary border border-primary/30"
                           : currentProject.status === "In Development"

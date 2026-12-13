@@ -2,7 +2,6 @@ export type ProjectStatus =
   | "In Development"
   | "Finished"
   | "Archived"
-  | "Current Internship"
   | "1st Place";
 
 export interface ProjectLink {
@@ -146,32 +145,6 @@ export const WORK_PROJECTS: readonly Project[] = [
       },
     ],
   },
-  {
-    id: "w2",
-    image: "/media/stars.png",
-    title: "STARS Solution",
-    description:
-      "A look at my current software engineering internship and the team behind ZenithAI.",
-    details:
-      "STARS is where I currently work as a software engineering intern. The company helps service members navigate the transition into civilian life, and I help lead development of ZenithAI, its core career-guidance agent. This internship introduced me to the fast, constantly changing pace of a startup and gave me the chance to build across the product while learning directly from the people using it.",
-    tags: [
-      "Next.js",
-      "Spring Boot",
-      "FastAPI",
-      "AWS",
-      "PostgreSQL",
-      "RabbitMQ",
-      "Redis",
-    ],
-    status: "Current Internship",
-    links: [
-      {
-        label: "STARS website",
-        href: "https://www.starsol.ai",
-        includeOnCard: true,
-      },
-    ],
-  },
 ];
 
 export const LEARNING_PROJECTS: readonly Project[] = [
@@ -195,3 +168,42 @@ export const LEARNING_PROJECTS: readonly Project[] = [
     ],
   },
 ];
+
+/** A project as shown in the desktop showcase. */
+export interface ShowcaseProject {
+  project: Project;
+  /** URL-safe id used in `#/projects/<slug>` deep links. */
+  slug: string;
+  /** Featured projects get larger screens in the showcase. */
+  isFeatured: boolean;
+}
+
+const toSlug = (title: string): string =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+const ALL_PROJECTS: readonly Project[] = [
+  ...PERSONAL_PROJECTS,
+  ...WORK_PROJECTS,
+  ...LEARNING_PROJECTS,
+];
+
+/** Showcase order by impact rather than category. */
+const SHOWCASE_ORDER: readonly { id: string; isFeatured: boolean }[] = [
+  { id: "p1", isFeatured: true }, // PortRN
+  { id: "p4", isFeatured: true }, // HotelGuard, 1st place
+  { id: "w1", isFeatured: false }, // CRJ Website
+  { id: "p2", isFeatured: false }, // DSA Visualizer
+  { id: "p3", isFeatured: false }, // Conway's Game of Life
+  { id: "l1", isFeatured: false }, // Chess
+];
+
+export const SHOWCASE_PROJECTS: readonly ShowcaseProject[] = SHOWCASE_ORDER.map(
+  ({ id, isFeatured }) => {
+    const project = ALL_PROJECTS.find((candidate) => candidate.id === id);
+    if (!project) throw new Error(`Showcase references unknown project "${id}"`);
+    return { project, slug: toSlug(project.title), isFeatured };
+  },
+);

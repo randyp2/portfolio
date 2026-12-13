@@ -13,6 +13,7 @@ import {
 import { getAboutGravityScale } from "../physics/aboutGravityZone";
 import type { ColliderBoundsHandler } from "../hooks/useColliderBounds";
 import { useWorldPan } from "../hooks/useWorldPan";
+import { getProjectsLayout } from "./projects/projectsLayout";
 import { useWorldStore } from "../state/useWorldStore";
 import {
   BALL_RADIUS,
@@ -162,13 +163,19 @@ const WorldCanvas: React.FC = () => {
         x += isFinalCheckpoint
           ? SECTION_SPACING
           : viewportWidth;
+      } else if (id === "projects") {
+        // The showcase is wider than a normal section; reserve its full strip
+        x += Math.max(
+          SECTION_SPACING,
+          getProjectsLayout(viewportWidth, viewportHeight).width,
+        );
       } else {
         x += SECTION_SPACING;
       }
     }
 
     return map;
-  }, [SECTION_SPACING, SKILL_SECTION_SPACING, viewportWidth]);
+  }, [SECTION_SPACING, SKILL_SECTION_SPACING, viewportHeight, viewportWidth]);
 
   /**
    * @brief Initialize physics engine and run animation loop
@@ -473,6 +480,8 @@ const WorldCanvas: React.FC = () => {
 
         <Projects
           centerX={dynamicSections.projects.x}
+          viewportWidth={viewportWidth}
+          viewportHeight={viewportHeight}
           onBoundsChange={handleColliderBounds}
         />
 

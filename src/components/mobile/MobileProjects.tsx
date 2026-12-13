@@ -84,7 +84,6 @@ const MobileProjectCard = ({ project }: MobileProjectCardProps) => {
                 className={cn(
                   "inline-block mt-1 px-2 py-0.5 text-xs font-medium rounded-full",
                   project.status === "Finished" ||
-                    project.status === "Current Internship" ||
                     project.status === "1st Place"
                     ? "border border-[var(--terminal-line-strong)] bg-secondary text-primary"
                     : project.status === "In Development"
