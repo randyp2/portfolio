@@ -177,12 +177,122 @@
   }
 }
 
-.contact-intro {
+/* Left side: the heading, swapped for the resume after the first basket */
+.contact-side {
   position: absolute;
-  top: 50%;
+  top: clamp(5rem, 11vh, 7rem);
   left: clamp(3rem, 9vw, 10rem);
+  display: flex;
+  width: min(34rem, 38vw);
+  align-items: center;
+}
+
+/* The resume sits further left so the ball, back at center, clears it */
+.contact-section[data-unlocked="true"] .contact-side {
+  left: clamp(2rem, 5vw, 6rem);
+}
+
+.contact-intro {
   max-width: min(30rem, 36vw);
-  transform: translateY(-55%);
+}
+
+.contact-resume {
+  display: grid;
+  height: 100%;
+  gap: 0.6rem;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.contact-resume-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-terminal);
+  font-size: 0.85rem;
+}
+
+.contact-resume-unlocked {
+  color: var(--terminal-green-bright);
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+}
+
+.contact-resume-unlocked::before {
+  content: "★ ";
+}
+
+.contact-resume-actions {
+  display: flex;
+  gap: 0.9rem;
+}
+
+.contact-resume-actions > a {
+  color: var(--terminal-green);
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.contact-resume-actions > a:hover,
+.contact-resume-actions > a:focus-visible {
+  color: var(--terminal-green-bright);
+}
+
+/* The whole first page at true proportions, dark-inverted, printed in from the top */
+.contact-resume-page {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  justify-self: start;
+  aspect-ratio: 8.5 / 11;
+  overflow: hidden;
+  border: 1px solid var(--terminal-line-strong);
+  box-shadow: 0 0 40px var(--terminal-glow);
+  animation: contact-resume-print 900ms steps(14, end) both;
+  transition: border-color 160ms ease;
+}
+
+.contact-resume-page:hover,
+.contact-resume-page:focus-visible {
+  border-color: var(--terminal-green-bright);
+}
+
+.contact-resume-page .resume-preview-document {
+  height: 100%;
+  filter: invert(0.92) hue-rotate(180deg);
+}
+
+@keyframes contact-resume-print {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.resume-preview-document {
+  width: 100%;
+  min-height: 100%;
+  background: #ffffff;
+}
+
+.resume-preview-document .react-pdf__message,
+.resume-preview-status {
+  display: grid;
+  min-height: 100%;
+  place-items: center;
+  color: #151515;
+  font-family: var(--font-pixel);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+}
+
+.resume-preview-document canvas {
+  display: block;
+  max-width: 100%;
+  height: auto !important;
 }
 
 .contact-heading,
