@@ -54,6 +54,8 @@ const WorldProgress: React.FC = () => {
   const jumpTo = useWorldStore((state) => state.jumpTo);
   const requestPan = useWorldStore((state) => state.requestPan);
   const sections = useWorldStore((state) => state.sections);
+  // Aiming the ball often drags the cursor across the footer; stay inert then
+  const isAiming = useWorldStore((state) => state.ballLaunch !== null);
   const railRef = useRef<HTMLDivElement>(null);
   const scrubberRef = useRef<HTMLDivElement>(null);
   const ghostRef = useRef<HTMLDivElement>(null);
@@ -158,7 +160,11 @@ const WorldProgress: React.FC = () => {
         ~
       </span>
 
-      <div ref={railRef} className="world-progress-rail">
+      <div
+        ref={railRef}
+        className="world-progress-rail"
+        data-aiming={isAiming}
+      >
         <span className="world-progress-line" aria-hidden="true" />
 
         <div

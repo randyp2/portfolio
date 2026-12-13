@@ -4,6 +4,7 @@ import type { SimplePhysics } from "../physics/SimplePhysics";
 import { useWorldStore } from "../state/useWorldStore";
 import { BALL_RADIUS } from "../typesConstants";
 import { readReelValue, type LaunchScratchValues } from "./launchScratchReel";
+import type { ScratchSide } from "./scratchSide";
 
 /** The velocity and world conditions sampled when the aim settles. */
 export interface LaunchScratchSample {
@@ -18,6 +19,8 @@ interface LaunchScratchWorkProps {
   physics: SimplePhysics;
   sample?: LaunchScratchSample;
   frozenValues?: LaunchScratchValues;
+  /** Side of the ball to write on; chosen opposite the aim arrow. */
+  side: ScratchSide;
 }
 
 const wholePixels = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
@@ -68,7 +71,7 @@ function ScratchNumber({ field, value, fractionDigits = 0 }: ScratchNumberProps)
 }
 
 /** Shows the velocity components and free-flight equations above the ball. */
-export default function LaunchScratchWork({ launch, physics, sample, frozenValues }: LaunchScratchWorkProps) {
+export default function LaunchScratchWork({ launch, physics, sample, frozenValues, side }: LaunchScratchWorkProps) {
   const ballY = useWorldStore((state) => sample?.ballY ?? state.ballY);
   const height = Math.max(0, (sample?.floorY ?? physics.worldHeight) - BALL_RADIUS - ballY);
   const displayedLaunch = sample?.launch ?? launch;
@@ -80,7 +83,7 @@ export default function LaunchScratchWork({ launch, physics, sample, frozenValue
   const distance = frozenValues?.distance ?? (sample ? intercept?.distance : undefined) ?? 0;
 
   return (
-    <div className="launch-scratch-work">
+    <div className="launch-scratch-work" data-side={side}>
       <span>
         v₀ ≈ (
         <ScratchNumber field="vx" value={vx} />

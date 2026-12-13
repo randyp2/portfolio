@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useLayoutEffect, useRef } from "react";
 import Arrow from "./Arrow";
 import LaunchScratchWork, { type LaunchScratchSample } from "./LaunchScratchWork";
 import { readLaunchScratchValues, type LaunchScratchValues } from "./launchScratchReel";
+import { chooseScratchSide, type ScratchSide } from "./scratchSide";
 import type { SimplePhysics } from "../physics/SimplePhysics";
 import { BALL_RADIUS } from "../typesConstants";
 import thudSound from "../assets/ball-thud.mp3";
@@ -17,6 +18,7 @@ interface BallProps {
 interface ReleasedNotes {
   sample: LaunchScratchSample;
   values: LaunchScratchValues;
+  side: ScratchSide;
   left: number;
   top: number;
 }
@@ -39,6 +41,8 @@ const Ball: React.FC<BallProps> = ({
   // Brief glow after launch; local so it does not re-render the world
   const [isLaunching, setIsLaunching] = useState(false);
   const [scratchNotes, setScratchNotes] = useState<ScratchNotes | null>(null);
+  // Last side the notes used; the next aim keeps it until it clearly flips
+  const scratchSideRef = useRef<ScratchSide>("right");
   const launchTimeoutRef = useRef<number>(0);
   const isLightboxOpen = useWorldStore((state) => state.isLightboxOpen);
   const ballLaunch = useWorldStore((state) => state.isLightboxOpen ? null : state.ballLaunch);
@@ -137,6 +141,7 @@ const Ball: React.FC<BallProps> = ({
             left: rect.left + rect.width / 2,
             top: rect.top + ball.clientTop,
             values,
+            side: scratchSideRef.current,
             sample: current?.phase === "settled" ? current.sample : sample,
           },
         }));
@@ -167,6 +172,18 @@ const Ball: React.FC<BallProps> = ({
   }, [ballRef, physics, isLightboxOpen, clearDrag, onLaunch]);
 
   const ballRect = ballLaunch ? ballRef.current?.getBoundingClientRect() : undefined;
+  const scratchSide = ballLaunch && ballRect
+    ? chooseScratchSide(
+        ballLaunch.offset.x,
+        ballRect.left + BALL_RADIUS,
+        window.innerWidth,
+        scratchSideRef.current,
+      )
+    : scratchSideRef.current;
+
+  useLayoutEffect(() => {
+    scratchSideRef.current = scratchSide;
+  }, [scratchSide]);
   const sample = scratchNotes?.phase === "settled" ? scratchNotes.sample : undefined;
   const releasedNotes = scratchNotes?.phase === "released" ? scratchNotes.notes : null;
 
@@ -191,7 +208,12 @@ const Ball: React.FC<BallProps> = ({
         onPointerDown={handlePointerDown}
       >
         {ballLaunch && (
-          <LaunchScratchWork launch={ballLaunch} physics={physics} sample={sample} />
+          <LaunchScratchWork
+            launch={ballLaunch}
+            physics={physics}
+            sample={sample}
+            side={scratchSide}
+          />
         )}
       </div>
       {ballLaunch && ballRect && (
@@ -215,6 +237,7 @@ const Ball: React.FC<BallProps> = ({
             physics={physics}
             sample={releasedNotes.sample}
             frozenValues={releasedNotes.values}
+            side={releasedNotes.side}
           />
         </div>
       )}

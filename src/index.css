@@ -416,11 +416,14 @@
 }
 
 .launch-scratch-work {
+  /* Gap between the ball's center line and the near edge of the notes */
+  --launch-scratch-shift: 1.75rem;
   position: absolute;
   bottom: calc(100% + 4.5rem);
   left: 50%;
+  isolation: isolate;
   display: grid;
-  width: 26rem;
+  width: max-content;
   justify-items: start;
   color: var(--terminal-text);
   font-family: "Caveat", "Bradley Hand", "Segoe Print", cursive;
@@ -429,9 +432,30 @@
   text-align: left;
   text-shadow: 0 1px 4px var(--terminal-ink);
   white-space: nowrap;
-  transform: translateX(-50%);
+  transform: translateX(var(--launch-scratch-shift));
+  transition: transform 220ms cubic-bezier(0.33, 1, 0.68, 1);
   pointer-events: none;
   user-select: none;
+}
+
+/* Notes sit opposite the aim arrow; flipping slides them across the ball */
+.launch-scratch-work[data-side="left"] {
+  --launch-scratch-shift: calc(-100% - 1.75rem);
+}
+
+/*
+ * Soft ink smudge so the notes stay legible over any section. A blurred
+ * rectangle covers the whole text block; an ellipse would miss its corners.
+ */
+.launch-scratch-work::before {
+  position: absolute;
+  inset: -0.9rem -1.4rem;
+  z-index: -1;
+  border-radius: 1.5rem;
+  background: color-mix(in srgb, var(--terminal-ink) 90%, transparent);
+  content: "";
+  filter: blur(12px);
+  animation: launch-scratch-smudge-in 200ms ease-out both;
 }
 
 .launch-scratch-work > * {
@@ -486,6 +510,7 @@
 }
 
 .launch-scratch-release .launch-scratch-work > *,
+.launch-scratch-release .launch-scratch-work::before,
 .launch-scratch-release .launch-scratch-reel {
   animation: none;
 }
@@ -511,11 +536,19 @@
   }
 }
 
+@keyframes launch-scratch-smudge-in {
+  from { opacity: 0; }
+}
+
 @keyframes launch-scratch-fade {
   to { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .launch-scratch-work {
+    transition: none;
+  }
+
   .launch-scratch-work > * {
     animation: none;
   }
@@ -594,6 +627,10 @@
 .world-progress-scrubber:focus-visible {
   outline: 1px dashed var(--terminal-green);
   outline-offset: 2px;
+}
+
+.world-progress-rail[data-aiming="true"] {
+  pointer-events: none;
 }
 
 .world-progress-rail[data-scrubbing="true"] .world-progress-scrubber {
