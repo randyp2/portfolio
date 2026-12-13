@@ -476,6 +476,7 @@ const WorldCanvas: React.FC = () => {
           ballPositionRef={liveBallPositionRef}
           centerX={dynamicSections.experience.x}
           viewportWidth={viewportWidth}
+          onBoundsChange={handleColliderBounds}
         />
 
         <Projects

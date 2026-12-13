@@ -39,7 +39,7 @@ const experienceSections: {
     id: "experience-unlv-tutor",
     label: "02 // unlv cs tutor",
   },
-  { id: "experience-crj", label: "03 // crj services" },
+  { id: "experience-crj", label: "03 // bit2byte" },
   { id: "experience-stars", label: "04 // stars" },
   { id: "experience-jt4", label: "05 // jt4" },
 ];

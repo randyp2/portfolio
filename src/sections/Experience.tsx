@@ -1,72 +1,49 @@
 import { motion } from "framer-motion";
-import React, {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { ExperienceCheckpoint } from "../components/ExperiencePath";
+import React, { useMemo } from "react";
+import ExperienceStop from "../components/experience/ExperienceStop";
 import { EXPERIENCE_PATH } from "../content/experience";
+import type { ColliderBoundsHandler } from "../hooks/useColliderBounds";
 import { useRangeOpacity } from "../hooks/useWorldFocus";
-import { useWorldStore } from "../state/useWorldStore";
-import {
-  EXPERIENCE_SECTION_IDS,
-  type BallCoordinates,
-} from "../typesConstants";
+import type { BallCoordinates } from "../typesConstants";
 
 interface ExperienceProps {
   ballPositionRef: React.RefObject<BallCoordinates>;
   centerX: number;
   viewportWidth: number;
+  onBoundsChange?: ColliderBoundsHandler;
 }
 
-const CHECKPOINT_Y_PERCENT = [44, 63, 35, 61, 43] as const;
-const JOURNEY_BENDS = [17, -22, 20, -18] as const;
-const CHECKPOINT_X_PERCENT = 15;
+/** Where the route passes under each stop, as a percent of the section height. */
+const ROUTE_Y_PERCENT = [80, 77, 81, 77, 80] as const;
+/** Stops and their route nodes sit this far into their viewport-wide slot. */
+const STOP_X_PERCENT = 10;
 
-const getCheckpointY = (index: number): number =>
-  CHECKPOINT_Y_PERCENT[index % CHECKPOINT_Y_PERCENT.length];
+const getRouteY = (index: number): number =>
+  ROUTE_Y_PERCENT[index % ROUTE_Y_PERCENT.length];
 
-const buildJourneyPath = (checkpointCount: number): string => {
-  if (checkpointCount === 0) {
-    return "";
-  }
+/** A dotted route that enters from the left and passes under every stop. */
+const buildJourneyPath = (stopCount: number): string => {
+  if (stopCount === 0) return "";
 
-  const points = Array.from(
-    { length: checkpointCount },
-    (_, index) => ({
-      x: index * 100 + CHECKPOINT_X_PERCENT,
-      y: getCheckpointY(index),
-    }),
-  );
-  const firstPoint = points[0];
-  let path = `M 0 66 C 5 66, 9 ${firstPoint.y}, ${firstPoint.x} ${firstPoint.y}`;
+  const points = Array.from({ length: stopCount }, (_, index) => ({
+    x: index * 100 + STOP_X_PERCENT,
+    y: getRouteY(index),
+  }));
+  const [first] = points;
+  let path = `M 0 ${first.y + 4} C 4 ${first.y + 4}, 6 ${first.y}, ${first.x} ${first.y}`;
 
   for (let index = 0; index < points.length - 1; index += 1) {
-    const currentPoint = points[index];
-    const nextPoint = points[index + 1];
-    const bend = JOURNEY_BENDS[index % JOURNEY_BENDS.length];
-
-    path += ` C ${currentPoint.x + 30} ${currentPoint.y + bend}, ${nextPoint.x - 30} ${nextPoint.y + bend}, ${nextPoint.x} ${nextPoint.y}`;
+    const current = points[index];
+    const next = points[index + 1];
+    path += ` C ${current.x + 45} ${current.y}, ${next.x - 45} ${next.y}, ${next.x} ${next.y}`;
   }
 
-  const finalPoint = points.at(-1);
-
-  if (finalPoint) {
-    path += ` C ${finalPoint.x + 24} ${finalPoint.y}, ${checkpointCount * 100 - 8} 58, ${checkpointCount * 100} 58`;
-  }
-
+  const last = points[points.length - 1];
+  path += ` C ${last.x + 40} ${last.y}, ${stopCount * 100 - 20} ${last.y - 4}, ${stopCount * 100} ${last.y - 4}`;
   return path;
 };
 
-/** Fade for the viewport-wide checkpoint starting at checkpointStartX. */
-const useCheckpointOpacity = (
-  checkpointStartX: number,
-  viewportWidth: number,
-): number =>
-  useRangeOpacity(checkpointStartX, checkpointStartX + viewportWidth);
-
-interface JourneyCheckpointProps {
+interface JourneySlotProps {
   centerX: number;
   children: React.ReactNode;
   index: number;
@@ -74,122 +51,70 @@ interface JourneyCheckpointProps {
 }
 
 /**
- * One checkpoint slot. Split out so each slot subscribes to its own fade and
- * only re-renders while the focus is near it.
+ * One viewport-wide slot. Split out so each slot subscribes to its own fade
+ * and only re-renders while the focus is near it.
  */
-const JourneyCheckpoint: React.FC<JourneyCheckpointProps> = ({
+const JourneySlot: React.FC<JourneySlotProps> = ({
   centerX,
   children,
   index,
   viewportWidth,
 }) => {
-  const opacity = useCheckpointOpacity(
-    centerX + index * viewportWidth,
-    viewportWidth,
-  );
+  const slotStartX = centerX + index * viewportWidth;
+  const opacity = useRangeOpacity(slotStartX, slotStartX + viewportWidth);
 
   return (
     <motion.li
-      className="experience-journey-checkpoint"
-      style={{
-        left: `${index * viewportWidth}px`,
-        width: `${viewportWidth}px`,
-        "--experience-checkpoint-y": `${getCheckpointY(index)}%`,
-      } as React.CSSProperties}
-      animate={{
-        opacity,
-        scale: 0.96 + opacity * 0.04,
-      }}
-      transition={{
-        damping: 20,
-        mass: 0.5,
-        stiffness: 100,
-        type: "spring",
-      }}
+      className="experience-journey-slot"
+      style={
+        {
+          left: `${index * viewportWidth}px`,
+          width: `${viewportWidth}px`,
+          "--experience-stop-x": `${STOP_X_PERCENT}%`,
+          "--experience-route-y": `${getRouteY(index)}%`,
+        } as React.CSSProperties
+      }
+      animate={{ opacity }}
+      transition={{ type: "spring", damping: 20, mass: 0.5, stiffness: 100 }}
     >
+      <span className="experience-journey-level" aria-hidden="true">
+        {String(index + 1).padStart(2, "0")}
+      </span>
       {children}
     </motion.li>
   );
 };
 
 /**
- * Spans five viewport-wide experience checkpoints across the desktop world.
+ * Spans five viewport-wide experience stops across the desktop world, tied
+ * together by a dotted route. Each role is a level that boots in on arrival.
  */
 const Experience: React.FC<ExperienceProps> = ({
   centerX,
   viewportWidth,
+  onBoundsChange,
 }) => {
-  const jumpTo = useWorldStore((state) => state.jumpTo);
-  const expansionFrameRef = useRef<number>(0);
-  const [expandedIndexes, setExpandedIndexes] = useState<
-    ReadonlySet<number>
-  >(
-    () => new Set(),
-  );
   const journeyPath = useMemo(
     () => buildJourneyPath(EXPERIENCE_PATH.length),
     [],
   );
-  const journeyWidth = EXPERIENCE_PATH.length * viewportWidth;
-  const firstCheckpointOpacity = useCheckpointOpacity(
-    centerX,
-    viewportWidth,
-  );
-
-  useEffect(
-    () => () =>
-      window.cancelAnimationFrame(expansionFrameRef.current),
-    [],
-  );
-
-  const openCheckpoint = (index: number) => {
-    window.cancelAnimationFrame(expansionFrameRef.current);
-    jumpTo(EXPERIENCE_SECTION_IDS[index]);
-
-    expansionFrameRef.current = window.requestAnimationFrame(() => {
-      setExpandedIndexes((currentIndexes) => {
-        const nextIndexes = new Set(currentIndexes);
-        nextIndexes.add(index);
-        return nextIndexes;
-      });
-    });
-  };
-
-  const toggleCheckpoint = (index: number) => {
-    setExpandedIndexes((currentIndexes) => {
-      const nextIndexes = new Set(currentIndexes);
-
-      if (nextIndexes.has(index)) {
-        nextIndexes.delete(index);
-      } else {
-        nextIndexes.add(index);
-      }
-
-      return nextIndexes;
-    });
-  };
+  const headerOpacity = useRangeOpacity(centerX, centerX + viewportWidth);
 
   return (
     <section
       className="experience-journey"
-      data-checkpoint-open={expandedIndexes.size > 0}
       style={{
         left: `${centerX}px`,
-        width: `${journeyWidth}px`,
+        width: `${EXPERIENCE_PATH.length * viewportWidth}px`,
       }}
-      aria-label="Experience journey"
+      aria-labelledby="experience-journey-title"
     >
       <motion.header
         className="experience-journey-header"
-        animate={{
-          opacity:
-            expandedIndexes.size === 0
-              ? firstCheckpointOpacity
-              : 0,
-        }}
+        animate={{ opacity: headerOpacity }}
         transition={{ duration: 0.2 }}
       >
-        <h2>EXPERIENCE</h2>
+        <h2 id="experience-journey-title">EXPERIENCE</h2>
         <p>There was no straight line. That was the point.</p>
       </motion.header>
 
@@ -202,23 +127,27 @@ const Experience: React.FC<ExperienceProps> = ({
         <path d={journeyPath} />
       </svg>
 
-      <ol className="experience-journey-checkpoints">
+      <ol className="experience-journey-slots">
         {EXPERIENCE_PATH.map((item, index) => (
-          <JourneyCheckpoint
+          <JourneySlot
             key={`${item.organization}-${item.role}`}
             centerX={centerX}
             index={index}
             viewportWidth={viewportWidth}
           >
-            <ExperienceCheckpoint
-              expanded={expandedIndexes.has(index)}
-              index={index}
+            <ExperienceStop
               item={item}
-              onSelect={() => openCheckpoint(index)}
-              onToggle={() => toggleCheckpoint(index)}
-              total={EXPERIENCE_PATH.length}
+              level={index + 1}
+              levelCount={EXPERIENCE_PATH.length}
+              world={{
+                // focusX equals a slot's left x while that slot fills the screen
+                slotStart: centerX + (index - 0.5) * viewportWidth,
+                slotEnd: centerX + (index + 0.5) * viewportWidth,
+                layoutKey: centerX + viewportWidth,
+                onBoundsChange,
+              }}
             />
-          </JourneyCheckpoint>
+          </JourneySlot>
         ))}
       </ol>
     </section>

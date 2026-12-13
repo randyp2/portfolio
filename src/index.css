@@ -3716,11 +3716,6 @@ a:focus-visible {
   transition: opacity 240ms ease;
 }
 
-.experience-journey[data-checkpoint-open="true"]
-  .experience-journey-route {
-  opacity: 0.26;
-}
-
 .experience-journey-route > path {
   fill: none;
   stroke: var(--terminal-green);
@@ -3731,607 +3726,475 @@ a:focus-visible {
   animation: experience-wave-drift 18s linear infinite;
 }
 
-.experience-journey-checkpoints {
+.experience-journey-slots {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.experience-journey-checkpoint {
+.experience-journey-slot {
   position: absolute;
   top: 0;
   height: 100vh;
-  transform-origin: center;
 }
 
-.experience-stop-layout {
+/* Each level stands on the route, so taller levels grow upward */
+.experience-journey-slot > .experience-stop {
   position: absolute;
-  top: var(--experience-checkpoint-y);
-  left: clamp(4rem, 10vw, 12rem);
-  z-index: 2;
+  bottom: calc(100% - var(--experience-route-y) + 0.75rem);
+  left: var(--experience-stop-x);
+  width: min(66rem, 80%);
+}
+
+.experience-stop {
+  --emblem-size: clamp(11rem, 16vw, 17rem);
+
   display: grid;
-  width: min(78vw, 74rem);
-  align-items: center;
-  gap: clamp(2.25rem, 4vw, 5rem);
-  grid-template-columns:
-    clamp(7rem, 8vw, 10rem)
-    minmax(0, 1fr);
-  transform: translateY(-50%);
+  align-items: end;
+  gap: clamp(2rem, 4vw, 4.5rem);
+  grid-template-columns: var(--emblem-size) minmax(0, 36rem);
 }
 
-.experience-stop-layout:not([data-expanded="true"]) {
-  width: clamp(7rem, 8vw, 10rem);
-  grid-template-columns: 1fr;
+.experience-journey-slot > .experience-stop .experience-stop-info {
+  margin-bottom: 2.5rem;
 }
 
-.experience-stop-layout[data-expanded="true"] {
-  top: 50%;
-  left: 50%;
-  z-index: 20;
-  display: block;
-  width: min(84vw, 78rem);
-  transform: translate(-50%, -50%);
-}
-
-.experience-stop-marker-button {
-  position: relative;
-  display: grid;
-  width: clamp(6rem, 7vw, 8.5rem);
-  height: clamp(6rem, 7vw, 8.5rem);
-  margin-inline: auto;
-  padding: 0;
-  border: 0;
-  place-items: center;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-}
-
-.experience-stop-marker-button:focus-visible {
-  outline: 2px solid var(--terminal-green-bright);
-  outline-offset: 0.65rem;
-}
-
-.experience-stop-marker {
-  position: relative;
-  display: grid;
-  width: clamp(6rem, 7vw, 8.5rem);
-  height: clamp(6rem, 7vw, 8.5rem);
-  place-items: center;
-  color: var(--terminal-green-bright);
-  background: var(--terminal-green);
-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-  transition:
-    background-color 160ms ease,
-    transform 160ms ease;
-}
-
-.experience-stop-marker::before {
+/* A huge outlined level number fills the sky above each level */
+.experience-journey-level {
   position: absolute;
-  inset: 3px;
-  background: var(--terminal-black);
-  clip-path: inherit;
+  top: clamp(4.5rem, 11vh, 7rem);
+  right: 8%;
+  color: transparent;
+  font-family: var(--font-pixel);
+  font-size: clamp(10rem, 22vw, 22rem);
+  font-weight: 700;
+  line-height: 0.8;
+  -webkit-text-stroke: 2px color-mix(in srgb, var(--terminal-green) 22%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Emblem: 16x16 pixel art with a hover shadow on the route */
+.experience-emblem {
+  position: relative;
+  width: var(--emblem-size);
+  aspect-ratio: 1;
+}
+
+.experience-emblem::after {
+  position: absolute;
+  bottom: -0.6rem;
+  left: 22%;
+  width: 56%;
+  height: 0.45rem;
+  background: color-mix(in srgb, var(--terminal-green) 22%, transparent);
   content: "";
 }
 
-.experience-stop-marker > span {
-  position: relative;
-  z-index: 1;
-  font-family: var(--font-pixel);
-  font-size: clamp(1.25rem, 1.45vw, 1.75rem);
+.experience-stop[data-mode="world"] .pixel-emblem {
+  animation: experience-emblem-float 2.4s steps(2, jump-none) infinite;
 }
 
-.experience-stop-marker-button:hover .experience-stop-marker,
-.experience-stop-marker-button:focus-visible .experience-stop-marker,
-.experience-stop-layout[data-expanded="true"]
-  .experience-stop-marker {
-  background: var(--terminal-green-bright);
-  transform: translateY(-0.45rem);
-}
-
-.experience-stop-panel-marker {
-  position: absolute;
-  top: -2.7rem;
-  left: -2.9rem;
-  z-index: 3;
-  display: grid;
-  width: clamp(6rem, 7vw, 8.5rem);
-  height: clamp(6rem, 7vw, 8.5rem);
-  padding: 0;
-  border: 0;
-  place-items: center;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
-}
-
-.experience-stop-layout[data-expanded="true"]
-  .experience-stop-marker {
-  transform: none;
-}
-
-.experience-stop-panel-marker .experience-stop-marker {
+.pixel-emblem {
+  display: block;
   width: 100%;
   height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 14px var(--terminal-glow));
 }
 
-.experience-stop-panel-marker:hover .experience-stop-marker,
-.experience-stop-panel-marker:focus-visible
-  .experience-stop-marker {
-  background: var(--terminal-green-bright);
+.pixel-emblem-outline {
+  fill: var(--terminal-green);
 }
 
-.experience-stop-panel-marker:focus-visible {
-  outline: 2px solid var(--terminal-green-bright);
-  outline-offset: 0.4rem;
+.pixel-emblem-accent {
+  fill: var(--terminal-green-bright);
 }
 
-.experience-stop-dot {
-  position: absolute;
-  top: calc(100% + 0.65rem);
-  left: 50%;
-  width: clamp(1.1rem, 1.25vw, 1.5rem);
-  height: clamp(1.1rem, 1.25vw, 1.5rem);
-  border: 2px solid var(--terminal-green);
-  background: var(--terminal-surface-raised);
-  transform: translateX(-50%) rotate(45deg);
+.pixel-emblem-highlight {
+  fill: var(--terminal-text);
 }
 
-.experience-stop-inspect {
-  position: absolute;
-  top: calc(100% + 3rem);
-  left: 50%;
-  color: var(--terminal-green);
+.pixel-emblem-dim {
+  fill: color-mix(in srgb, var(--terminal-green) 32%, var(--terminal-black));
+}
+
+.pixel-emblem[data-glitching="true"] {
+  animation: experience-emblem-glitch 420ms steps(1, end);
+}
+
+/* Level line: LVL 03 [■■■□□] 2024 - 2025 */
+.experience-stop-level {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--terminal-muted);
   font-family: var(--font-pixel);
-  font-size: clamp(0.68rem, 0.75vw, 0.88rem);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  transform: translateX(-50%);
-  white-space: nowrap;
+  font-size: clamp(0.85rem, 0.95vw, 1rem);
 }
 
-.experience-stop-card {
-  --experience-card-padding: clamp(1.5rem, 2.5vw, 3rem);
-
-  position: relative;
-  width: 100%;
-  max-height: calc(100vh - 8.5rem);
-  padding: var(--experience-card-padding);
-  overflow-y: auto;
-  border: 2px solid var(--terminal-line-strong);
-  color: var(--terminal-text);
-  background:
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--terminal-surface) 98%, transparent),
-      color-mix(in srgb, var(--terminal-ink) 99%, transparent) 38%,
-      var(--terminal-black)
-    );
-  box-shadow:
-    inset 0 0 0 4px var(--terminal-black),
-    inset 0 0 0 5px var(--terminal-line);
-  clip-path: polygon(
-    0 1.1rem,
-    1.1rem 0,
-    calc(100% - 1.1rem) 0,
-    100% 1.1rem,
-    100% calc(100% - 1.1rem),
-    calc(100% - 1.1rem) 100%,
-    1.1rem 100%,
-    0 calc(100% - 1.1rem)
-  );
-  scrollbar-color: var(--terminal-green) var(--terminal-black);
-  scrollbar-width: thin;
-  transform-origin: center;
-  transition:
-    border-color 180ms ease,
-    background-color 180ms ease;
+.experience-stop-level-label {
+  color: var(--terminal-green-bright);
 }
 
-.experience-stop-card::before,
-.experience-stop-card::after {
-  position: absolute;
-  z-index: 2;
-  width: 3.25rem;
-  height: 0.35rem;
+.experience-xp {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.experience-xp > i {
+  width: 0.8rem;
+  height: 0.5rem;
+  background: color-mix(in srgb, var(--terminal-green) 20%, transparent);
+}
+
+.experience-xp > i[data-filled="true"] {
+  background: var(--terminal-green);
+}
+
+.experience-xp > i[data-filled="true"]:has(+ i[data-filled="false"]),
+.experience-xp > i[data-filled="true"]:last-child {
   background: var(--terminal-green-bright);
+}
+
+.experience-stop-role {
+  width: fit-content;
+  margin: 0.45rem 0 0;
+  color: var(--terminal-text);
+  font-family: var(--font-pixel);
+  font-size: clamp(2rem, 3vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.02;
+  text-shadow: 0 0 22px var(--terminal-glow);
+  text-wrap: balance;
+}
+
+.experience-stop-organization {
+  margin: 0.45rem 0 0;
+  color: var(--terminal-muted);
+  font-family: var(--font-readable);
+  font-size: clamp(0.98rem, 1.05vw, 1.12rem);
+}
+
+/* Terminal readout of wins and stack */
+.experience-terminal {
+  position: relative;
+  margin-top: 1.25rem;
+  overflow: hidden;
+  border: 1px solid var(--terminal-line-strong);
+  color: var(--terminal-text);
+  background: color-mix(in srgb, var(--terminal-ink) 94%, transparent);
+  font-family: var(--font-terminal);
+  font-size: clamp(0.8rem, 0.88vw, 0.92rem);
+  line-height: 1.6;
+}
+
+.experience-terminal::after {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 2px,
+    rgb(0 0 0 / 18%) 2px 3px
+  );
   content: "";
   pointer-events: none;
 }
 
-.experience-stop-card::before {
-  top: 0;
-  left: 2.25rem;
-}
-
-.experience-stop-card::after {
-  right: 2.25rem;
-  bottom: 0;
-}
-
-.experience-stop-card::-webkit-scrollbar {
-  width: 5px;
-}
-
-.experience-stop-card::-webkit-scrollbar-track {
-  background: var(--terminal-black);
-}
-
-.experience-stop-card::-webkit-scrollbar-thumb {
-  background: var(--terminal-green);
-}
-
-.experience-stop-layout[data-expanded="true"]
-  .experience-stop-card {
-  border-color: var(--terminal-green);
-}
-
-.experience-stop-meta {
+.experience-terminal-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  margin:
-    calc(var(--experience-card-padding) * -1)
-    calc(var(--experience-card-padding) * -1)
-    0;
-  padding:
-    clamp(0.8rem, 1vw, 1.1rem)
-    var(--experience-card-padding);
-  border-bottom: 1px solid var(--terminal-line-strong);
+  gap: 0.35rem;
+  padding: 0.4rem 0.8rem;
+  border-bottom: 1px solid var(--terminal-line);
   color: var(--terminal-muted);
-  background: color-mix(in srgb, var(--terminal-surface) 86%, transparent);
-  font-family: var(--font-pixel);
-  font-size: clamp(0.75rem, 0.85vw, 1rem);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
 }
 
-.experience-stop-meta > span {
-  color: var(--terminal-green);
+.experience-terminal-bar > i {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--terminal-line-strong);
 }
 
-.experience-stop-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.experience-stop-status > i {
-  width: 0.55rem;
-  height: 0.55rem;
+.experience-terminal-bar > i:first-child {
   background: var(--terminal-green-bright);
-  animation: terminal-blink 1.3s steps(2, end) infinite;
 }
 
-.experience-stop-organization,
-.experience-stop-role {
+.experience-terminal-bar > span {
+  margin-left: 0.5rem;
+}
+
+.experience-terminal > p,
+.experience-terminal > ul {
   margin: 0;
+  padding-inline: 1rem;
 }
 
-.experience-stop-organization {
-  margin-top: clamp(1.2rem, 1.8vw, 2rem);
+.experience-terminal-command {
+  margin-top: 0.55rem !important;
   color: var(--terminal-green);
-  font-family: var(--font-readable);
-  font-size: clamp(1rem, 1.15vw, 1.35rem);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
-.experience-stop-role {
-  max-width: 58rem;
-  margin-top: 0.55rem;
-  color: var(--terminal-text);
-  font-family: var(--font-readable);
-  font-size: clamp(2.35rem, 3.7vw, 4.6rem);
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
+.experience-terminal-command:first-of-type {
+  margin-top: 0 !important;
+  padding-top: 0.75rem;
 }
 
-.experience-stop-expanded {
-  animation: checkpoint-detail-enter 180ms ease-out both;
+.experience-terminal-command::before {
+  color: var(--terminal-green-bright);
+  content: "$ ";
 }
 
-.experience-stop-narrative,
-.experience-stop-highlights,
-.experience-stop-thoughts {
-  max-width: 62rem;
-  margin-top: clamp(1.2rem, 1.8vw, 2rem);
-  padding-top: clamp(1rem, 1.5vw, 1.5rem);
-  border-top: 1px solid var(--terminal-line);
+.experience-terminal-command > span {
+  display: inline-block;
+  width: calc(var(--chars) * 1ch);
+  overflow: hidden;
+  vertical-align: bottom;
+  white-space: nowrap;
 }
 
-.experience-stop-narrative > h4,
-.experience-stop-highlights > h4,
-.experience-stop-thought-bubble > h4 {
-  margin: 0;
-  color: var(--terminal-green);
-  font-family: var(--font-pixel);
-  font-size: clamp(0.76rem, 0.82vw, 0.95rem);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.experience-stop-narrative > p,
-.experience-stop-thought-bubble > p,
-.experience-stop-highlights article > p {
-  margin: 0.65rem 0 0;
-  color: var(--terminal-text);
-  font-family: var(--font-readable);
-  font-size: clamp(1rem, 1.08vw, 1.26rem);
-  line-height: 1.58;
-}
-
-.experience-stop-highlights > div {
+.experience-terminal-wins {
   display: grid;
-  gap: clamp(1rem, 1.6vw, 1.75rem);
-  margin-top: 0.85rem;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.experience-stop-highlights article {
-  padding-left: clamp(0.85rem, 1.1vw, 1.2rem);
-  border-left: 3px solid var(--terminal-green);
-}
-
-.experience-stop-highlights article > strong {
-  display: block;
-  color: var(--terminal-text);
-  font-family: var(--font-readable);
-  font-size: clamp(1.18rem, 1.35vw, 1.55rem);
-  line-height: 1.25;
-}
-
-.experience-stop-highlights article > p {
-  color: var(--terminal-muted);
-  font-size: clamp(0.95rem, 1vw, 1.12rem);
-}
-
-.experience-stop-thoughts {
-  position: relative;
-  padding: 0 0 1.8rem;
-  border: 0;
-  border-top-color: transparent;
-}
-
-.experience-stop-thought-bubble {
-  padding: clamp(1rem, 1.5vw, 1.5rem);
-  border: 2px solid var(--terminal-line-strong);
-  background: color-mix(in srgb, var(--terminal-surface) 58%, transparent);
-  clip-path: polygon(
-    0 0.7rem,
-    0.7rem 0,
-    calc(100% - 0.7rem) 0,
-    100% 0.7rem,
-    100% calc(100% - 0.7rem),
-    calc(100% - 0.7rem) 100%,
-    0.7rem 100%,
-    0 calc(100% - 0.7rem)
-  );
-  box-shadow: inset 0 0 0 3px var(--terminal-black);
-}
-
-.experience-stop-thoughts::before,
-.experience-stop-thoughts::after {
-  position: absolute;
-  background: var(--terminal-surface-raised);
-  box-shadow: 0 0 0 2px var(--terminal-line-strong);
-  content: "";
-  transform: rotate(45deg);
-}
-
-.experience-stop-thoughts::before {
-  bottom: 0.85rem;
-  left: 2.2rem;
-  width: 0.75rem;
-  height: 0.75rem;
-}
-
-.experience-stop-thoughts::after {
-  bottom: 0.1rem;
-  left: 1.35rem;
-  width: 0.38rem;
-  height: 0.38rem;
-}
-
-.experience-stop-thought-bubble > p {
-  max-width: 56rem;
-  color: var(--terminal-muted);
-}
-
-.experience-stop-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem;
-  margin: 1.2rem 0 0;
-  padding: 0;
+  gap: 0.15rem;
   list-style: none;
 }
 
-.experience-stop-tags > li {
-  padding: 0.35rem 0.55rem;
-  border: 1px solid var(--terminal-line-strong);
-  color: var(--terminal-green);
-  font-size: clamp(0.72rem, 0.78vw, 0.9rem);
-  letter-spacing: 0.06em;
+.experience-terminal-wins > li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
 }
 
-.experience-stop-toggle {
-  display: block;
-  margin: clamp(1.2rem, 1.7vw, 1.8rem) 0 0 auto;
-  padding: 0;
-  border: 0;
-  color: var(--terminal-green);
-  background: transparent;
-  cursor: pointer;
-  font-family: var(--font-pixel);
-  font-size: clamp(0.72rem, 0.78vw, 0.9rem);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.experience-terminal-win::before {
+  color: var(--terminal-muted);
+  content: "> ";
 }
 
-.experience-stop-toggle:hover,
-.experience-stop-toggle:focus-visible {
+.experience-terminal-leader {
+  min-width: 1.5rem;
+  flex: 1;
+  border-bottom: 2px dotted color-mix(in srgb, var(--terminal-green) 38%, transparent);
+  transform: translateY(-0.3em);
+}
+
+.experience-terminal-figure {
   color: var(--terminal-green-bright);
+  font-family: var(--font-pixel);
+  font-size: 1.3em;
+  font-variant-numeric: tabular-nums;
+}
+
+.experience-terminal-ok {
+  color: var(--terminal-green);
+}
+
+.experience-terminal-stack {
+  padding-bottom: 0.8rem;
+  color: var(--terminal-muted);
+  white-space: pre-wrap;
+}
+
+.experience-terminal-caret {
+  display: inline-block;
+  width: 0.6ch;
+  height: 1.05em;
+  margin-left: 0.4rem;
+  background: var(--terminal-green);
+  vertical-align: text-bottom;
+  animation: terminal-blink 1s steps(1, end) infinite;
+}
+
+/* Boot-in: hidden until the level first comes on screen, then it prints */
+.experience-stop[data-mode="world"][data-arrived="false"] .pixel-emblem rect,
+.experience-stop[data-mode="world"][data-arrived="false"] .experience-stop-info {
+  opacity: 0;
+}
+
+.experience-stop[data-mode="world"][data-arrived="true"] .pixel-emblem rect {
+  animation: experience-pixel-boot 1ms var(--pixel-delay) both;
+}
+
+.experience-stop[data-mode="world"][data-arrived="true"] .experience-stop-info > * {
+  animation: experience-rise 320ms ease-out both;
+}
+
+.experience-stop[data-mode="world"][data-arrived="true"] .experience-stop-role {
+  animation-delay: 80ms;
+}
+
+.experience-stop[data-mode="world"][data-arrived="true"] .experience-stop-organization {
+  animation-delay: 140ms;
+}
+
+.experience-stop[data-mode="world"][data-arrived="true"] .experience-terminal {
+  animation-delay: 220ms;
+}
+
+.experience-stop[data-mode="world"][data-arrived="true"]
+  .experience-terminal-command
+  > span {
+  animation: experience-type steps(var(--chars), end) both;
+}
+
+.experience-stop[data-mode="world"][data-arrived="true"]
+  .experience-terminal-command:first-of-type
+  > span {
+  animation-duration: 420ms;
+  animation-delay: 400ms;
+}
+
+.experience-stop[data-mode="world"][data-arrived="true"]
+  .experience-terminal-command:last-of-type
+  > span {
+  animation-duration: 320ms;
+  animation-delay: 1330ms;
+}
+
+.experience-stop[data-mode="world"][data-arrived="true"]
+  .experience-terminal-wins
+  > li {
+  animation: experience-print 1ms both;
+}
+
+.experience-stop[data-mode="world"][data-arrived="true"]
+  .experience-terminal-wins
+  > li:nth-child(1) {
+  animation-delay: 880ms;
+}
+
+.experience-stop[data-mode="world"][data-arrived="true"]
+  .experience-terminal-wins
+  > li:nth-child(2) {
+  animation-delay: 1030ms;
+}
+
+.experience-stop[data-mode="world"][data-arrived="true"]
+  .experience-terminal-wins
+  > li:nth-child(3) {
+  animation-delay: 1180ms;
+}
+
+.experience-stop[data-mode="world"][data-arrived="true"]
+  .experience-terminal-stack {
+  animation: experience-print 1ms 1700ms both;
+}
+
+@keyframes experience-pixel-boot {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes experience-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes experience-type {
+  from {
+    width: 0;
+  }
+}
+
+@keyframes experience-print {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes experience-emblem-float {
+  to {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes experience-emblem-glitch {
+  0% {
+    filter:
+      drop-shadow(-4px 0 0 var(--terminal-green-bright))
+      drop-shadow(4px 0 0 var(--terminal-green));
+    transform: translate(4px, 0);
+  }
+
+  25% {
+    filter: drop-shadow(3px 0 0 var(--terminal-green-bright));
+    transform: translate(-5px, 2px) skewX(-6deg);
+  }
+
+  50% {
+    filter: drop-shadow(-2px 0 0 var(--terminal-green));
+    transform: translate(3px, -2px);
+  }
+
+  75% {
+    transform: translate(-2px, 0) skewX(4deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-stop * {
+    animation: none !important;
+  }
+}
+
+/* Short screens: tighten so the tallest level clears the nav */
+@media (min-width: 700px) and (max-height: 800px) {
+  .experience-stop {
+    --emblem-size: clamp(8rem, 12vw, 12rem);
+  }
+
+  .experience-journey-level {
+    font-size: clamp(8rem, 17vw, 15rem);
+  }
+
+  .experience-stop-role {
+    font-size: clamp(1.8rem, 2.6vw, 2.5rem);
+  }
+
+  .experience-terminal {
+    margin-top: 0.9rem;
+  }
 }
 
 .experience-mobile-route {
   position: relative;
   display: grid;
-  gap: 6rem;
-  margin: 4rem 0 0;
+  gap: 4rem;
+  margin: 3rem 0 0;
   padding: 0;
   list-style: none;
 }
 
-.experience-mobile-route::before {
-  position: absolute;
-  top: 2rem;
-  bottom: 2rem;
-  left: 2.5rem;
-  width: 2px;
-  background: repeating-linear-gradient(
-    to bottom,
-    var(--terminal-green) 0 3px,
-    transparent 3px 15px
-  );
-  content: "";
-}
+.experience-mobile-route .experience-stop {
+  --emblem-size: 5.5rem;
 
-.experience-mobile-route::after {
-  position: absolute;
-  top: 2rem;
-  right: 2rem;
-  bottom: 2rem;
-  z-index: 0;
-  width: 1rem;
-  border-right: 1px solid var(--terminal-line-strong);
-  border-left: 1px solid var(--terminal-line-strong);
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0 0.85rem,
-    var(--terminal-line-strong) 0.85rem calc(0.85rem + 1px),
-    transparent calc(0.85rem + 1px) 1.7rem
-  );
-  content: "";
-  opacity: 0.72;
-  pointer-events: none;
-}
-
-.experience-mobile-route > li {
-  position: relative;
-  z-index: 2;
-}
-
-.experience-mobile-route .experience-stop-layout {
-  position: relative;
-  top: auto;
-  left: auto;
-  display: grid;
-  width: 100%;
-  align-items: start;
-  gap: 1.5rem;
-  grid-template-columns: 5rem minmax(0, 1fr);
-  transform: none;
-}
-
-.experience-mobile-route
-  .experience-stop-layout[data-expanded="true"] {
-  position: relative;
-  top: auto;
-  left: auto;
-  display: block;
-  width: 100%;
-  transform: none;
-}
-
-.experience-mobile-route
-  .experience-stop-layout[data-expanded="true"]
-  .experience-stop-panel-marker {
-  top: -1.75rem;
-  left: -1.25rem;
-  width: 4rem;
-  height: 4rem;
-}
-
-.experience-mobile-route
-  .experience-stop-panel-marker
-  .experience-stop-marker {
-  width: 4rem;
-  height: 4rem;
-}
-
-.experience-mobile-route
-  .experience-stop-layout:not([data-expanded="true"]) {
-  width: 5rem;
+  gap: 1.25rem;
   grid-template-columns: 1fr;
-}
-
-.experience-mobile-route .experience-stop-marker-button {
-  width: 4rem;
-  height: 4rem;
-}
-
-.experience-mobile-route .experience-stop-marker {
-  width: 4rem;
-  height: 4rem;
-}
-
-.experience-mobile-route .experience-stop-marker > span {
-  font-size: 0.9rem;
-}
-
-.experience-mobile-route .experience-stop-dot {
-  width: 0.85rem;
-  height: 0.85rem;
-  border-width: 1px;
-}
-
-.experience-mobile-route .experience-stop-inspect {
-  font-size: 0.56rem;
-}
-
-.experience-mobile-route .experience-stop-card {
-  --experience-card-padding: 1rem;
-
-  max-height: none;
-  padding: var(--experience-card-padding);
-  overflow: visible;
-  background: color-mix(in srgb, var(--terminal-black) 94%, transparent);
-}
-
-.experience-mobile-route .experience-stop-meta {
-  align-items: flex-start;
-  flex-direction: column;
-  gap: 0.45rem;
-  font-size: 0.68rem;
-}
-
-.experience-mobile-route .experience-stop-organization {
-  margin-top: 1rem;
-  font-size: 0.8rem;
 }
 
 .experience-mobile-route .experience-stop-role {
-  font-size: clamp(1.8rem, 8vw, 2.65rem);
+  font-size: clamp(1.7rem, 7.5vw, 2.4rem);
 }
 
-.experience-mobile-route .experience-stop-narrative > p,
-.experience-mobile-route .experience-stop-thought-bubble > p,
-.experience-mobile-route .experience-stop-highlights article > p {
-  font-size: 0.96rem;
-}
-
-.experience-mobile-route .experience-stop-highlights > div {
-  grid-template-columns: 1fr;
-}
-
-.experience-mobile-route .experience-stop-tags > li,
-.experience-mobile-route .experience-stop-toggle {
-  font-size: 0.68rem;
+.experience-mobile-route .experience-terminal-wins > li {
+  flex-wrap: wrap;
 }
 
 .terminal-app [class*="text-zinc-"],
@@ -4657,8 +4520,6 @@ a:focus-visible {
   .project-folder-hint-arrow,
   .experience-journey-edge,
   .experience-journey-route > path,
-    .experience-stop-card,
-    .experience-stop-expanded,
     .ball-tutorial-pointer,
     .ball-tutorial-drag-line,
     .ball-tutorial-launch-vector,

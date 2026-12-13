@@ -11,9 +11,6 @@ const MobileExperience: React.FC = () => {
         <p>There was no straight line. That was the point.</p>
       </header>
 
-      <p className="experience-wave-mobile-hint">
-        Tap a checkpoint for details.
-      </p>
       <ExperiencePath />
     </section>
   );
