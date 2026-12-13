@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import React, { useMemo } from "react";
 import ProjectExhibit from "../components/projects/ProjectExhibit";
-import ProjectOverlay from "../components/projects/ProjectOverlay";
+import ProjectArticle from "../components/projects/ProjectArticle";
 import { getProjectsLayout } from "../components/projects/projectsLayout";
 import "../components/projects/projects.css";
 import { SHOWCASE_PROJECTS } from "../content/projects";
@@ -23,7 +23,7 @@ const SHOWCASE_SLUGS: ReadonlySet<string> = new Set(
 /**
  * Desktop projects showcase: every project stands on the world floor as a
  * screen, visible without any interaction. Clicking a screen expands it
- * into the project overlay; the open project lives in the URL hash.
+ * into a full-screen article; the open project lives in the URL hash.
  */
 const Projects: React.FC<ProjectsProps> = ({
   centerX,
@@ -66,7 +66,7 @@ const Projects: React.FC<ProjectsProps> = ({
         ))}
       </motion.section>
 
-      <ProjectOverlay
+      <ProjectArticle
         projects={SHOWCASE_PROJECTS}
         slug={route.slug}
         fromScreen={route.fromScreen}
