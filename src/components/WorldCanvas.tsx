@@ -393,21 +393,26 @@ const WorldCanvas: React.FC = () => {
   }, []);
 
   /**
-   * @brief Convert a collider's screen rect to physics coordinates and apply it.
+   * @brief Convert a collider's screen rect to physics coordinates and apply
+   * it, or remove the collider when the rect is null.
    * cameraXRef changes in the same frame as the world transform, so any
    * measurement pairs a rect with the camera offset that produced it.
    * Recreated when viewportCenterX changes so sections re-report.
    */
   const handleColliderBounds = useCallback<ColliderBoundsHandler>(
     (title, screenRect) => {
-      const screenToPhysicsX = cameraXRef.current - viewportCenterX;
-      collidersRef.current.set(title, {
-        id: title,
-        leftX: screenRect.left + screenToPhysicsX,
-        rightX: screenRect.right + screenToPhysicsX,
-        topY: screenRect.top,
-        bottomY: screenRect.bottom,
-      });
+      if (screenRect) {
+        const screenToPhysicsX = cameraXRef.current - viewportCenterX;
+        collidersRef.current.set(title, {
+          id: title,
+          leftX: screenRect.left + screenToPhysicsX,
+          rightX: screenRect.right + screenToPhysicsX,
+          topY: screenRect.top,
+          bottomY: screenRect.bottom,
+        });
+      } else {
+        collidersRef.current.delete(title);
+      }
       physicsRef.current?.setColliders(
         Array.from(collidersRef.current.values()),
       );
