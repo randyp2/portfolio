@@ -32,6 +32,19 @@ type ScratchNotes =
 
 const SCRATCH_RESULT_DELAY_MS = 350;
 
+/**
+ * The ball's rect relative to its positioned container, where the arrow and
+ * released notes are drawn. The world's container sits at the viewport
+ * origin; an article's scrolls, so viewport coordinates would drift.
+ */
+const getLocalRect = (ball: HTMLElement): DOMRect => {
+  const rect = ball.getBoundingClientRect();
+  const origin = ball.offsetParent?.getBoundingClientRect();
+  return origin
+    ? new DOMRect(rect.left - origin.left, rect.top - origin.top, rect.width, rect.height)
+    : rect;
+};
+
 const Ball: React.FC<BallProps> = ({
   physics,
   aimStore,
@@ -136,7 +149,7 @@ const Ball: React.FC<BallProps> = ({
       const { ballLaunch: launch, ballY } = aimStore.getState();
       const ball = ballRef.current;
       if (launch && ball) {
-        const rect = ball.getBoundingClientRect();
+        const rect = getLocalRect(ball);
         const values = readLaunchScratchValues(ball);
         const sample = { launch, ballY, floorY: physics.worldHeight, gravity: physics.ballGravityY };
         setScratchNotes((current) => ({
@@ -175,7 +188,7 @@ const Ball: React.FC<BallProps> = ({
     };
   }, [aimStore, ballRef, physics, isLightboxOpen, clearDrag, onLaunch]);
 
-  const ballRect = ballLaunch ? ballRef.current?.getBoundingClientRect() : undefined;
+  const ballRect = ballLaunch && ballRef.current ? getLocalRect(ballRef.current) : undefined;
   const scratchSide = ballLaunch && ballRect
     ? chooseScratchSide(
         ballLaunch.offset.x,

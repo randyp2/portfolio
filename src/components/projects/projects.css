@@ -147,6 +147,8 @@
 }
 
 .project-article-scroll {
+  /* Containing block for the page-space ball layer */
+  position: relative;
   height: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -267,6 +269,8 @@
 }
 
 .project-article-title {
+  /* Sized to the text so the ball can't rest on empty space beside it */
+  width: fit-content;
   margin: 0;
   font-family: var(--font-pixel);
   font-size: clamp(2.5rem, 5vw, 4.25rem);
@@ -297,6 +301,7 @@
 /* ---------- Article body blocks ---------- */
 
 .article-heading {
+  width: fit-content;
   margin: 3rem 0 0;
   font-family: var(--font-pixel);
   font-size: 1.65rem;
@@ -577,14 +582,19 @@
 }
 
 /*
- * Screen-space layer for the article ball. Scrolling passes through it;
- * only the ball itself takes pointer input.
+ * Page-space layer for the article ball: anchored to the top of the scrolled
+ * content so the ball scrolls with the page. Zero height with visible
+ * overflow; the ball is positioned by transform. It sits under the sticky
+ * bar and only the ball itself takes pointer input.
  */
 .article-ball-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 3;
-  overflow: hidden;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  height: 0;
+  overflow: visible;
   pointer-events: none;
 }
 

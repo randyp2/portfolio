@@ -287,9 +287,9 @@ const ProjectArticle: React.FC<ProjectArticleProps> = ({
                 <ChevronRight aria-hidden="true" />
               </button>
             </nav>
-          </div>
 
-          <ArticleBall scrollRef={scrollRef} contentKey={item.slug} />
+            <ArticleBall contentKey={item.slug} />
+          </div>
         </motion.div>
       )}
     </AnimatePresence>,
