@@ -8,9 +8,16 @@ import {
 import { useWorldStore } from "../../state/useWorldStore";
 import CountUp from "./CountUp";
 import PixelEmblem from "./PixelEmblem";
+import {
+  ReadoutCommand,
+  ReadoutLine,
+  ReadoutPrint,
+  TermReadout,
+} from "../terminal/TermReadout";
 
-/** When the terminal's figures start counting, relative to arrival (matches the CSS). */
-const FIGURE_COUNT_DELAY_MS = 900;
+/** Boot timing (ms after arrival): win lines print one by one, then the stack. */
+const LINE_DELAY_MS = 880;
+const LINE_STAGGER_MS = 150;
 
 /** Places a stop in the desktop world. Without it, the stop renders statically. */
 export interface ExperienceStopWorld {
@@ -100,12 +107,14 @@ const ExperienceStop: React.FC<ExperienceStopProps> = ({
   const levelLabel = String(level).padStart(2, "0");
   const logName = toLogName(item.organization);
   const shouldCount = isInWorld && hasArrived && !shouldReduceMotion;
+  const stackCommandDelay =
+    LINE_DELAY_MS + item.highlights.length * LINE_STAGGER_MS + 150;
 
   return (
     <article
       className="experience-stop"
       data-mode={isInWorld ? "world" : "static"}
-      data-arrived={hasArrived}
+      data-boot={isInWorld ? (hasArrived ? "play" : "armed") : undefined}
     >
       <div ref={emblemRef} className="experience-emblem">
         <PixelEmblem
@@ -138,48 +147,37 @@ const ExperienceStop: React.FC<ExperienceStopProps> = ({
         </motion.h3>
         <p className="experience-stop-organization">{item.organization}</p>
 
-        <div className="experience-terminal">
-          <div className="experience-terminal-bar" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <span>~/experience/{logName}.log</span>
-          </div>
-          <p className="experience-terminal-command" aria-hidden="true">
-            <span style={{ "--chars": 12 } as React.CSSProperties}>
-              cat wins.log
-            </span>
-          </p>
-          <ul className="experience-terminal-wins">
-            {item.highlights.map((highlight) => (
-              <li key={highlight.title}>
-                <span className="experience-terminal-win">{highlight.title}</span>
-                <span className="experience-terminal-leader" aria-hidden="true" />
-                {highlight.figure ? (
-                  <strong className="experience-terminal-figure">
-                    <CountUp
-                      value={highlight.figure}
-                      play={shouldCount}
-                      delayMs={FIGURE_COUNT_DELAY_MS}
-                    />
-                  </strong>
-                ) : (
-                  <span className="experience-terminal-ok">[ok]</span>
-                )}
-              </li>
+        <TermReadout title={`~/experience/${logName}.log`}>
+          <ReadoutCommand text="cat wins.log" delayMs={400} />
+          <ul className="term-readout-lines">
+            {item.highlights.map((highlight, index) => (
+              <ReadoutLine
+                key={highlight.title}
+                label={highlight.title}
+                delayMs={LINE_DELAY_MS + index * LINE_STAGGER_MS}
+                value={
+                  highlight.figure ? (
+                    <strong className="term-readout-figure">
+                      <CountUp
+                        value={highlight.figure}
+                        play={shouldCount}
+                        delayMs={LINE_DELAY_MS + index * LINE_STAGGER_MS}
+                      />
+                    </strong>
+                  ) : (
+                    <span className="term-readout-ok">[ok]</span>
+                  )
+                }
+              />
             ))}
           </ul>
-          <p className="experience-terminal-command" aria-hidden="true">
-            <span style={{ "--chars": 9 } as React.CSSProperties}>
-              ls stack/
-            </span>
-          </p>
-          <p className="experience-terminal-stack">
+          <ReadoutCommand text="ls stack/" delayMs={stackCommandDelay} typeMs={320} />
+          <ReadoutPrint delayMs={stackCommandDelay + 400} className="term-readout-tail">
             <span className="sr-only">Stack: </span>
             {item.tags.join("  ")}
-            <span className="experience-terminal-caret" aria-hidden="true" />
-          </p>
-        </div>
+            <span className="term-readout-caret" aria-hidden="true" />
+          </ReadoutPrint>
+        </TermReadout>
       </div>
     </article>
   );

@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
-import type { ExperienceEmblem } from "../../content/experience";
-import { PIXEL_EMBLEMS, PIXEL_EMBLEM_SIZE } from "./pixelEmblems";
+import {
+  PIXEL_EMBLEMS,
+  PIXEL_EMBLEM_SIZE,
+  type PixelEmblemName,
+} from "./pixelEmblems";
 
 const GLITCH_MS = 420;
 /** Pixels overlap slightly so anti-aliasing never shows seams between them. */
@@ -13,7 +16,7 @@ const PIXEL_CLASS: Readonly<Record<string, string>> = {
 };
 
 interface PixelEmblemProps {
-  emblem: ExperienceEmblem;
+  emblem: PixelEmblemName;
   /** Changes on each ball hit; every change replays the glitch. */
   glitchKey?: number;
 }
@@ -36,8 +39,8 @@ const toPixels = (rows: readonly string[]): Pixel[] =>
   );
 
 /**
- * A 16x16 pixel-art emblem. Pixels boot in when the parent sets
- * `data-arrived` (see the experience CSS), and a ball hit glitches it.
+ * A 16x16 pixel-art emblem. Pixels boot in when an ancestor's `data-boot`
+ * turns "play" (see TermReadout.tsx), and a ball hit glitches it.
  */
 const PixelEmblem: React.FC<PixelEmblemProps> = ({ emblem, glitchKey }) => {
   const pixels = useMemo(() => toPixels(PIXEL_EMBLEMS[emblem]), [emblem]);

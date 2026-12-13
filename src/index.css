@@ -180,26 +180,15 @@
 
 .contact-layout {
   display: grid;
-  grid-template-columns: minmax(18rem, 0.78fr) minmax(28rem, 1.22fr);
+  grid-template-columns: minmax(18rem, 0.9fr) minmax(26rem, 1.1fr);
   align-items: center;
-  gap: clamp(4rem, 7vw, 8rem);
-  width: min(82rem, 84vw);
+  gap: clamp(3rem, 5vw, 6rem);
+  width: min(72rem, 76vw);
   margin-inline: auto;
 }
 
 .contact-intro {
   min-width: 0;
-}
-
-.contact-kicker,
-.mobile-contact-kicker {
-  margin: 0 0 1.4rem;
-  color: var(--terminal-green);
-  font-family: var(--font-pixel);
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
 }
 
 .contact-heading,
@@ -211,11 +200,12 @@
   font-weight: 700;
   letter-spacing: -0.06em;
   line-height: 0.78;
+  text-shadow: 0 0 28px var(--terminal-glow);
 }
 
 .contact-description,
 .mobile-contact-description {
-  max-width: 34rem;
+  max-width: 30rem;
   margin: 2.2rem 0 0;
   color: var(--terminal-text);
   font-family: var(--font-readable);
@@ -223,151 +213,121 @@
   line-height: 1.65;
 }
 
-.contact-email-line {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.85rem;
-  margin-top: 2.25rem;
-  padding-block: 1rem;
-  border-block: 1px solid var(--terminal-line);
+.contact-panel-frame {
+  min-width: 0;
+  max-width: 38rem;
 }
 
-.contact-email-line > svg {
-  width: 1.2rem;
-  height: 1.2rem;
-  color: var(--terminal-green);
+.contact-section[data-boot="play"] .contact-panel-frame {
+  animation: experience-rise 320ms ease-out both;
 }
 
-.contact-email-line > a {
-  overflow: hidden;
-  color: var(--terminal-green-bright);
-  font-family: var(--font-terminal);
-  font-size: clamp(0.9rem, 1.2vw, 1.08rem);
-  text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.contact-panel {
+  font-size: clamp(0.82rem, 0.92vw, 0.95rem);
 }
 
-.contact-email-line > a:hover,
-.contact-email-line > a:focus-visible {
-  color: #ffffff;
-}
-
-.contact-email-line > button {
+.contact-panel-value {
   display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
+  min-width: 0;
+  align-items: baseline;
+  gap: 0.6rem;
+  color: var(--terminal-green-bright);
+  text-decoration: none;
+}
+
+.contact-panel-value a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.contact-panel-value a:hover,
+.contact-panel-value a:focus-visible,
+a.contact-panel-value:hover,
+a.contact-panel-value:focus-visible {
+  color: var(--terminal-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.contact-panel-action {
   padding: 0;
   border: 0;
+  color: var(--terminal-green);
   background: transparent;
-  color: var(--terminal-muted);
-  font-family: var(--font-pixel);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
   cursor: pointer;
+  font: inherit;
+  text-decoration: none;
+  transition: color 150ms ease;
 }
 
-.contact-email-line > button:hover,
-.contact-email-line > button:focus-visible {
+.contact-panel-action:hover,
+.contact-panel-action:focus-visible {
   color: var(--terminal-green-bright);
 }
 
-.contact-email-line > button > svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-.contact-resume {
-  width: 100%;
-  max-width: min(46rem, 48vw);
-  min-width: 0;
-  justify-self: center;
-}
-
-.contact-resume-toolbar {
+/* The resume: a whole first page at true page proportions, dark-inverted */
+.contact-file {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.8rem 0;
-  border-bottom: 1px solid var(--terminal-line-strong);
+  align-items: flex-end;
+  gap: 1.1rem;
+  margin-top: 0.6rem !important;
 }
 
-.contact-resume-path,
-.contact-resume-actions,
-.contact-resume-actions > a {
-  display: flex;
-  align-items: center;
-}
-
-.contact-resume-path {
-  min-width: 0;
-  gap: 0.6rem;
-  color: var(--terminal-muted);
-  font-family: var(--font-terminal);
-  font-size: 0.78rem;
-}
-
-.contact-resume-path > span:first-child {
-  color: var(--terminal-green);
-}
-
-.contact-resume-actions {
-  flex: none;
-  gap: 1rem;
-}
-
-.contact-resume-actions > a {
-  gap: 0.38rem;
-  color: var(--terminal-green);
-  font-family: var(--font-pixel);
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-decoration: none;
-}
-
-.contact-resume-actions > a:hover,
-.contact-resume-actions > a:focus-visible {
-  color: #ffffff;
-}
-
-.contact-resume-actions svg {
-  width: 0.95rem;
-  height: 0.95rem;
-}
-
-.contact-resume-preview {
+.contact-file-thumb {
   position: relative;
-  height: clamp(31rem, 65vh, 43rem);
-  overflow: auto;
+  display: block;
+  width: clamp(7.5rem, 9vw, 9.5rem);
+  flex: none;
+  aspect-ratio: 8.5 / 11;
+  overflow: hidden;
   border: 1px solid var(--terminal-line-strong);
-  border-top: 0;
-  background: #ffffff;
+  transition:
+    border-color 160ms ease,
+    transform 160ms ease;
 }
 
-.contact-resume-preview::before,
-.contact-resume-preview::after {
+.contact-file-thumb .resume-preview-document {
+  min-height: 100%;
+  filter: invert(0.92) hue-rotate(180deg);
+}
+
+.contact-file-thumb .resume-preview-status {
+  min-height: 100%;
+  font-size: 0.5rem;
+}
+
+.contact-file-thumb:hover,
+.contact-file-thumb:focus-visible {
+  border-color: var(--terminal-green-bright);
+  transform: translateY(-3px);
+}
+
+.contact-file-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+
+.contact-file-name {
+  color: var(--terminal-text);
+}
+
+.contact-file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.contact-file-meta > .term-readout-caret {
+  margin-left: 0;
+}
+
+.contact-envelope {
   position: absolute;
-  z-index: 2;
-  width: 0.8rem;
-  height: 0.8rem;
-  pointer-events: none;
-  content: "";
-}
-
-.contact-resume-preview::before {
-  top: 0;
-  left: 0;
-  border-top: 2px solid var(--terminal-green);
-  border-left: 2px solid var(--terminal-green);
-}
-
-.contact-resume-preview::after {
-  right: 0;
-  bottom: 0;
-  border-right: 2px solid var(--terminal-green);
-  border-bottom: 2px solid var(--terminal-green);
+  left: clamp(3rem, 9vw, 9rem);
+  width: clamp(6rem, 8vw, 8rem);
+  aspect-ratio: 1;
 }
 
 .resume-preview-document {
@@ -1033,85 +993,8 @@
   font-size: 1rem;
 }
 
-.mobile-contact-email {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.75rem;
-  margin-top: 1.75rem;
-  padding-block: 1rem;
-  border-block: 1px solid var(--terminal-line);
-}
-
-.mobile-contact-email > svg {
-  width: 1.1rem;
-  color: var(--terminal-green);
-}
-
-.mobile-contact-email > a {
-  overflow: hidden;
-  color: var(--terminal-green-bright);
-  font-family: var(--font-terminal);
-  font-size: 0.9rem;
-  text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mobile-contact-email > button {
-  padding: 0.4rem;
-  border: 0;
-  background: transparent;
-  color: var(--terminal-green);
-}
-
-.mobile-contact-email > button > svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-.mobile-contact-resume {
-  margin-top: 2.5rem;
-}
-
-.mobile-contact-resume-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.7rem 0;
-  border-bottom: 1px solid var(--terminal-line-strong);
-  color: var(--terminal-muted);
-  font-family: var(--font-terminal);
-  font-size: 0.68rem;
-}
-
-.mobile-contact-resume-toolbar > div {
-  display: flex;
-  gap: 0.8rem;
-}
-
-.mobile-contact-resume-toolbar a {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  color: var(--terminal-green);
-  font-family: var(--font-pixel);
-  text-decoration: none;
-}
-
-.mobile-contact-resume-toolbar svg {
-  width: 0.8rem;
-  height: 0.8rem;
-}
-
-.mobile-contact-resume-preview {
-  display: block;
-  height: min(130vw, 36rem);
-  overflow: auto;
-  border: 1px solid var(--terminal-line-strong);
-  border-top: 0;
-  background: #ffffff;
+.mobile-contact-section .contact-panel {
+  margin-top: 2rem;
 }
 
 .navbar-shell {
@@ -3791,8 +3674,9 @@ a:focus-visible {
   content: "";
 }
 
-.experience-stop[data-mode="world"] .pixel-emblem {
-  animation: experience-emblem-float 2.4s steps(2, jump-none) infinite;
+.experience-stop[data-mode="world"] .pixel-emblem,
+.contact-envelope .pixel-emblem {
+  animation: pixel-emblem-float 2.4s steps(2, jump-none) infinite;
 }
 
 .pixel-emblem {
@@ -3820,7 +3704,7 @@ a:focus-visible {
 }
 
 .pixel-emblem[data-glitching="true"] {
-  animation: experience-emblem-glitch 420ms steps(1, end);
+  animation: pixel-emblem-glitch 420ms steps(1, end);
 }
 
 /* Level line: LVL 03 [■■■□□] 2024 - 2025 */
@@ -3878,10 +3762,13 @@ a:focus-visible {
   font-size: clamp(0.98rem, 1.05vw, 1.12rem);
 }
 
-/* Terminal readout of wins and stack */
-.experience-terminal {
-  position: relative;
+.experience-stop .term-readout {
   margin-top: 1.25rem;
+}
+
+/* Terminal readout shared by experience and contact (see TermReadout.tsx) */
+.term-readout {
+  position: relative;
   overflow: hidden;
   border: 1px solid var(--terminal-line-strong);
   color: var(--terminal-text);
@@ -3891,7 +3778,7 @@ a:focus-visible {
   line-height: 1.6;
 }
 
-.experience-terminal::after {
+.term-readout::after {
   position: absolute;
   inset: 0;
   background: repeating-linear-gradient(
@@ -3903,52 +3790,56 @@ a:focus-visible {
   pointer-events: none;
 }
 
-.experience-terminal-bar {
+.term-readout-bar {
   display: flex;
   align-items: center;
   gap: 0.35rem;
+  margin-bottom: 0.75rem;
   padding: 0.4rem 0.8rem;
   border-bottom: 1px solid var(--terminal-line);
   color: var(--terminal-muted);
   font-size: 0.75rem;
 }
 
-.experience-terminal-bar > i {
+.term-readout-bar > i {
   width: 0.5rem;
   height: 0.5rem;
   background: var(--terminal-line-strong);
 }
 
-.experience-terminal-bar > i:first-child {
+.term-readout-bar > i:first-child {
   background: var(--terminal-green-bright);
 }
 
-.experience-terminal-bar > span {
+.term-readout-bar > span {
   margin-left: 0.5rem;
 }
 
-.experience-terminal > p,
-.experience-terminal > ul {
+.term-readout > p,
+.term-readout > ul,
+.term-readout > div:not(.term-readout-bar) {
   margin: 0;
   padding-inline: 1rem;
 }
 
-.experience-terminal-command {
-  margin-top: 0.55rem !important;
+.term-readout > :last-child {
+  padding-bottom: 0.85rem;
+}
+
+.term-readout-command {
   color: var(--terminal-green);
 }
 
-.experience-terminal-command:first-of-type {
-  margin-top: 0 !important;
-  padding-top: 0.75rem;
+.term-readout-command:not(:nth-child(2)) {
+  margin-top: 0.55rem !important;
 }
 
-.experience-terminal-command::before {
+.term-readout-command::before {
   color: var(--terminal-green-bright);
   content: "$ ";
 }
 
-.experience-terminal-command > span {
+.term-readout-command > span {
   display: inline-block;
   width: calc(var(--chars) * 1ch);
   overflow: hidden;
@@ -3956,48 +3847,47 @@ a:focus-visible {
   white-space: nowrap;
 }
 
-.experience-terminal-wins {
+.term-readout-lines {
   display: grid;
   gap: 0.15rem;
   list-style: none;
 }
 
-.experience-terminal-wins > li {
+.term-readout-lines > li {
   display: flex;
   align-items: baseline;
   gap: 0.6rem;
 }
 
-.experience-terminal-win::before {
+.term-readout-label::before {
   color: var(--terminal-muted);
   content: "> ";
 }
 
-.experience-terminal-leader {
+.term-readout-leader {
   min-width: 1.5rem;
   flex: 1;
   border-bottom: 2px dotted color-mix(in srgb, var(--terminal-green) 38%, transparent);
   transform: translateY(-0.3em);
 }
 
-.experience-terminal-figure {
+.term-readout-figure {
   color: var(--terminal-green-bright);
   font-family: var(--font-pixel);
   font-size: 1.3em;
   font-variant-numeric: tabular-nums;
 }
 
-.experience-terminal-ok {
+.term-readout-ok {
   color: var(--terminal-green);
 }
 
-.experience-terminal-stack {
-  padding-bottom: 0.8rem;
+.term-readout-tail {
   color: var(--terminal-muted);
   white-space: pre-wrap;
 }
 
-.experience-terminal-caret {
+.term-readout-caret {
   display: inline-block;
   width: 0.6ch;
   height: 1.05em;
@@ -4007,82 +3897,45 @@ a:focus-visible {
   animation: terminal-blink 1s steps(1, end) infinite;
 }
 
-/* Boot-in: hidden until the level first comes on screen, then it prints */
-.experience-stop[data-mode="world"][data-arrived="false"] .pixel-emblem rect,
-.experience-stop[data-mode="world"][data-arrived="false"] .experience-stop-info {
+/* Boot-in: an ancestor goes from data-boot="armed" (hidden) to "play" */
+[data-boot="armed"] .pixel-emblem rect,
+[data-boot="armed"] .term-readout {
   opacity: 0;
 }
 
-.experience-stop[data-mode="world"][data-arrived="true"] .pixel-emblem rect {
-  animation: experience-pixel-boot 1ms var(--pixel-delay) both;
+[data-boot="play"] .pixel-emblem rect {
+  animation: pixel-boot 1ms var(--pixel-delay) both;
 }
 
-.experience-stop[data-mode="world"][data-arrived="true"] .experience-stop-info > * {
+[data-boot="play"] .term-readout-command > span {
+  animation: term-type var(--type-ms) steps(var(--chars), end) var(--delay) both;
+}
+
+[data-boot="play"] .term-readout-print {
+  animation: term-print 1ms var(--delay) both;
+}
+
+.experience-stop[data-boot="armed"] .experience-stop-info {
+  opacity: 0;
+}
+
+.experience-stop[data-boot="play"] .experience-stop-info > * {
   animation: experience-rise 320ms ease-out both;
 }
 
-.experience-stop[data-mode="world"][data-arrived="true"] .experience-stop-role {
+.experience-stop[data-boot="play"] .experience-stop-role {
   animation-delay: 80ms;
 }
 
-.experience-stop[data-mode="world"][data-arrived="true"] .experience-stop-organization {
+.experience-stop[data-boot="play"] .experience-stop-organization {
   animation-delay: 140ms;
 }
 
-.experience-stop[data-mode="world"][data-arrived="true"] .experience-terminal {
+.experience-stop[data-boot="play"] .term-readout {
   animation-delay: 220ms;
 }
 
-.experience-stop[data-mode="world"][data-arrived="true"]
-  .experience-terminal-command
-  > span {
-  animation: experience-type steps(var(--chars), end) both;
-}
-
-.experience-stop[data-mode="world"][data-arrived="true"]
-  .experience-terminal-command:first-of-type
-  > span {
-  animation-duration: 420ms;
-  animation-delay: 400ms;
-}
-
-.experience-stop[data-mode="world"][data-arrived="true"]
-  .experience-terminal-command:last-of-type
-  > span {
-  animation-duration: 320ms;
-  animation-delay: 1330ms;
-}
-
-.experience-stop[data-mode="world"][data-arrived="true"]
-  .experience-terminal-wins
-  > li {
-  animation: experience-print 1ms both;
-}
-
-.experience-stop[data-mode="world"][data-arrived="true"]
-  .experience-terminal-wins
-  > li:nth-child(1) {
-  animation-delay: 880ms;
-}
-
-.experience-stop[data-mode="world"][data-arrived="true"]
-  .experience-terminal-wins
-  > li:nth-child(2) {
-  animation-delay: 1030ms;
-}
-
-.experience-stop[data-mode="world"][data-arrived="true"]
-  .experience-terminal-wins
-  > li:nth-child(3) {
-  animation-delay: 1180ms;
-}
-
-.experience-stop[data-mode="world"][data-arrived="true"]
-  .experience-terminal-stack {
-  animation: experience-print 1ms 1700ms both;
-}
-
-@keyframes experience-pixel-boot {
+@keyframes pixel-boot {
   from {
     opacity: 0;
   }
@@ -4099,13 +3952,13 @@ a:focus-visible {
   }
 }
 
-@keyframes experience-type {
+@keyframes term-type {
   from {
     width: 0;
   }
 }
 
-@keyframes experience-print {
+@keyframes term-print {
   from {
     opacity: 0;
   }
@@ -4115,13 +3968,13 @@ a:focus-visible {
   }
 }
 
-@keyframes experience-emblem-float {
+@keyframes pixel-emblem-float {
   to {
     transform: translateY(-5px);
   }
 }
 
-@keyframes experience-emblem-glitch {
+@keyframes pixel-emblem-glitch {
   0% {
     filter:
       drop-shadow(-4px 0 0 var(--terminal-green-bright))
@@ -4149,7 +4002,8 @@ a:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .experience-stop * {
+  [data-boot] *,
+  .pixel-emblem {
     animation: none !important;
   }
 }
@@ -4168,7 +4022,7 @@ a:focus-visible {
     font-size: clamp(1.8rem, 2.6vw, 2.5rem);
   }
 
-  .experience-terminal {
+  .experience-stop .term-readout {
     margin-top: 0.9rem;
   }
 }
@@ -4193,7 +4047,8 @@ a:focus-visible {
   font-size: clamp(1.7rem, 7.5vw, 2.4rem);
 }
 
-.experience-mobile-route .experience-terminal-wins > li {
+.experience-mobile-route .term-readout-lines > li,
+.mobile-contact-section .term-readout-lines > li {
   flex-wrap: wrap;
 }
 

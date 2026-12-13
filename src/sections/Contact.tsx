@@ -1,30 +1,38 @@
-import { motion } from "framer-motion";
-import { Check, Copy, Download, ExternalLink, Mail } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import ResumePreview from "../components/ResumePreview";
+import ContactPanel from "../components/contact/ContactPanel";
+import PixelEmblem from "../components/experience/PixelEmblem";
 import {
   useColliderBounds,
   type ColliderBoundsHandler,
 } from "../hooks/useColliderBounds";
 import { useRangeOpacity } from "../hooks/useWorldFocus";
-import { RESUME_URL } from "../lib/resume";
+import { useWorldStore } from "../state/useWorldStore";
+import { WORLD_FLOOR_OFFSET } from "../typesConstants";
 
 interface ContactProps {
   centerX: number;
   onBoundsChange?: ColliderBoundsHandler;
 }
 
-const CONTACT_EMAIL = "rpahang2@gmail.com";
+const PANEL_COLLIDER = "Contact-Panel";
+const ENVELOPE_COLLIDER = "Contact-Envelope";
 
+/**
+ * The last screen: a heading, a terminal readout of contact links and the
+ * resume, and a pixel envelope on the floor the ball can knock. The readout
+ * boots in the first time the screen comes into focus.
+ */
 const Contact: React.FC<ContactProps> = ({
   centerX,
   onBoundsChange,
 }) => {
   const sectionRef = useRef<HTMLDivElement>(null);
-  const resumePreviewRef = useRef<HTMLDivElement>(null);
-  const copyResetTimerRef = useRef<number | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const envelopeRef = useRef<HTMLDivElement>(null);
   const [sectionWidth, setSectionWidth] = useState(0);
-  const [copied, setCopied] = useState(false);
+  const [hasArrived, setHasArrived] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
 
   useLayoutEffect(() => {
     const measureSection = () => {
@@ -38,69 +46,46 @@ const Contact: React.FC<ContactProps> = ({
     return () => window.removeEventListener("resize", measureSection);
   }, []);
 
-  const measureResume = useColliderBounds(
-    resumePreviewRef,
-    "Contact-Resume",
-    onBoundsChange,
-    centerX,
+  useColliderBounds(panelRef, PANEL_COLLIDER, onBoundsChange, centerX);
+  useColliderBounds(envelopeRef, ENVELOPE_COLLIDER, onBoundsChange, centerX);
+
+  // focusX equals the section's left x while it fills the screen
+  const isInFocus = useWorldStore(
+    (state) =>
+      sectionWidth > 0 &&
+      Math.abs(state.focusX - centerX) < sectionWidth / 2,
+  );
+  const envelopeHit = useWorldStore((state) =>
+    state.lastColliderHit?.title === ENVELOPE_COLLIDER
+      ? state.lastColliderHit.sequence
+      : undefined,
   );
 
-  useEffect(
-    () => () => {
-      if (copyResetTimerRef.current !== null) {
-        window.clearTimeout(copyResetTimerRef.current);
-      }
-    },
-    [],
-  );
+  useEffect(() => {
+    if (isInFocus) setHasArrived(true);
+  }, [isInFocus]);
 
   const opacity = useRangeOpacity(centerX, centerX + sectionWidth - 600);
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(CONTACT_EMAIL);
-      setCopied(true);
-
-      if (copyResetTimerRef.current !== null) {
-        window.clearTimeout(copyResetTimerRef.current);
-      }
-      copyResetTimerRef.current = window.setTimeout(() => {
-        setCopied(false);
-        copyResetTimerRef.current = null;
-      }, 2000);
-    } catch {
-      window.location.href = `mailto:${CONTACT_EMAIL}`;
-    }
-  };
 
   return (
     <motion.section
       ref={sectionRef}
       className="contact-section absolute top-0 flex h-screen min-w-screen items-center"
+      data-boot={hasArrived ? "play" : "armed"}
       style={{
         left: `${centerX}px`,
         width: "100vw",
       }}
-      animate={{
-        opacity,
-        scale: 0.96 + 0.04 * opacity,
-      }}
+      animate={{ opacity }}
       transition={{
         type: "spring",
         stiffness: 100,
         damping: 20,
         mass: 0.5,
       }}
-      onAnimationComplete={measureResume}
     >
       <div className="contact-layout">
-        <motion.div
-          className="contact-intro"
-          initial={{ opacity: 0, x: -36 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.55, ease: "easeOut" }}
-        >
-          <p className="contact-kicker">05 // contact</p>
+        <div className="contact-intro">
           <h1 className="contact-heading">
             LET&apos;S
             <br />
@@ -110,52 +95,22 @@ const Contact: React.FC<ContactProps> = ({
             Have an opportunity, a project worth building, or a basketball
             score to settle? My inbox is open.
           </p>
+        </div>
 
-          <div className="contact-email-line">
-            <Mail aria-hidden="true" />
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-            <button
-              type="button"
-              onClick={handleCopyEmail}
-              aria-label={copied ? "Email copied" : "Copy email address"}
-            >
-              {copied ? (
-                <Check aria-hidden="true" />
-              ) : (
-                <Copy aria-hidden="true" />
-              )}
-              <span aria-live="polite">{copied ? "COPIED" : "COPY"}</span>
-            </button>
-          </div>
-        </motion.div>
+        <div ref={panelRef} className="contact-panel-frame">
+          <ContactPanel />
+        </div>
+      </div>
 
-        <motion.div
-          className="contact-resume"
-          initial={{ opacity: 0, x: 36 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.12, duration: 0.55, ease: "easeOut" }}
-        >
-          <div className="contact-resume-toolbar">
-            <div className="contact-resume-path">
-              <span aria-hidden="true">▣</span>
-              <span>~/files/resume.pdf</span>
-            </div>
-            <div className="contact-resume-actions">
-              <a href={RESUME_URL} target="_blank" rel="noopener noreferrer">
-                <ExternalLink aria-hidden="true" />
-                OPEN
-              </a>
-              <a href={RESUME_URL} download="Randy-Pahang-II-Resume.pdf">
-                <Download aria-hidden="true" />
-                DOWNLOAD
-              </a>
-            </div>
-          </div>
-
-          <div ref={resumePreviewRef} className="contact-resume-preview">
-            <ResumePreview src={RESUME_URL} />
-          </div>
-        </motion.div>
+      <div
+        ref={envelopeRef}
+        className="contact-envelope"
+        style={{ bottom: `${WORLD_FLOOR_OFFSET}px` }}
+      >
+        <PixelEmblem
+          emblem="envelope"
+          glitchKey={shouldReduceMotion ? undefined : envelopeHit}
+        />
       </div>
     </motion.section>
   );
