@@ -173,22 +173,12 @@
   }
 }
 
-.contact-section {
-  box-sizing: border-box;
-  padding: 5.5rem clamp(3rem, 6vw, 7rem) 8rem;
-}
-
-.contact-layout {
-  display: grid;
-  grid-template-columns: minmax(18rem, 0.9fr) minmax(26rem, 1.1fr);
-  align-items: center;
-  gap: clamp(3rem, 5vw, 6rem);
-  width: min(72rem, 76vw);
-  margin-inline: auto;
-}
-
 .contact-intro {
-  min-width: 0;
+  position: absolute;
+  top: 50%;
+  left: clamp(3rem, 9vw, 10rem);
+  max-width: min(30rem, 36vw);
+  transform: translateY(-55%);
 }
 
 .contact-heading,
@@ -205,7 +195,6 @@
 
 .contact-description,
 .mobile-contact-description {
-  max-width: 30rem;
   margin: 2.2rem 0 0;
   color: var(--terminal-text);
   font-family: var(--font-readable);
@@ -213,144 +202,285 @@
   line-height: 1.65;
 }
 
-.contact-panel-frame {
-  min-width: 0;
-  max-width: 38rem;
+/* The court: a scoreboard hung from the rafters above a hoop on the floor */
+.contact-court {
+  position: absolute;
+  top: clamp(5rem, 11vh, 7rem);
+  right: clamp(3rem, 8vw, 9rem);
+  display: flex;
+  width: min(38rem, 44vw);
+  flex-direction: column;
+  justify-content: space-between;
 }
 
-.contact-section[data-boot="play"] .contact-panel-frame {
-  animation: experience-rise 320ms ease-out both;
+.contact-hoop {
+  --board-w: 0.9rem;
+  --board-h: 8.5rem;
+  --rim-w: 7.5rem;
+  --rim-h: clamp(13rem, 30vh, 18rem);
+  --net-h: 4.25rem;
+
+  position: relative;
+  width: calc(var(--rim-w) + var(--board-w));
+  height: calc(var(--rim-h) + var(--board-h) - 2rem);
+  align-self: flex-end;
 }
 
-.contact-panel {
-  font-size: clamp(0.82rem, 0.92vw, 0.95rem);
+.contact-hoop-backboard {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--rim-h) - 2rem);
+  width: var(--board-w);
+  height: var(--board-h);
+  background: var(--terminal-green);
+  box-shadow: 0 0 18px var(--terminal-glow);
 }
 
-.contact-panel-value {
-  display: inline-flex;
-  min-width: 0;
-  align-items: baseline;
-  gap: 0.6rem;
-  color: var(--terminal-green-bright);
-  text-decoration: none;
+.contact-hoop-pole {
+  position: absolute;
+  right: calc(var(--board-w) * 0.2);
+  bottom: 0;
+  width: calc(var(--board-w) * 0.6);
+  height: calc(var(--rim-h) - 2rem);
+  background: color-mix(in srgb, var(--terminal-green) 45%, var(--terminal-black));
 }
 
-.contact-panel-value a {
-  color: inherit;
-  text-decoration: none;
+.contact-hoop-rim {
+  position: absolute;
+  right: var(--board-w);
+  bottom: calc(var(--rim-h) - 6px);
+  width: var(--rim-w);
+  height: 6px;
+  background: var(--terminal-green-bright);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--terminal-green-bright) 45%, transparent);
 }
 
-.contact-panel-value a:hover,
-.contact-panel-value a:focus-visible,
-a.contact-panel-value:hover,
-a.contact-panel-value:focus-visible {
+.contact-hoop-lip {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 12px;
+  height: 10px;
+  background: var(--terminal-green-bright);
+}
+
+.contact-hoop-opening {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 12px;
+  height: 6px;
+}
+
+.contact-hoop-net {
+  position: absolute;
+  right: calc(var(--board-w) + 0.4rem);
+  bottom: calc(var(--rim-h) - 6px - var(--net-h));
+  width: calc(var(--rim-w) - 0.8rem);
+  height: var(--net-h);
+  fill: color-mix(in srgb, var(--terminal-text) 70%, transparent);
+  transform-origin: top;
+}
+
+/* Scoreboard: LED digits, a ticker, and every contact link */
+.scoreboard {
+  position: relative;
+  padding: 1rem 1.25rem 0.9rem;
+  border: 2px solid var(--terminal-line-strong);
+  background: color-mix(in srgb, var(--terminal-ink) 96%, transparent);
+  box-shadow:
+    0 0 0 4px var(--terminal-black),
+    0 0 44px var(--terminal-glow);
+}
+
+.contact-court .scoreboard::before,
+.contact-court .scoreboard::after {
+  position: absolute;
+  bottom: 100%;
+  width: 2px;
+  height: 100vh;
+  background: repeating-linear-gradient(
+    to top,
+    var(--terminal-line-strong) 0 6px,
+    transparent 6px 10px
+  );
+  content: "";
+}
+
+.contact-court .scoreboard::before {
+  left: 18%;
+}
+
+.contact-court .scoreboard::after {
+  right: 18%;
+}
+
+.scoreboard-score {
+  display: grid;
+  align-items: end;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--terminal-line);
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+}
+
+.scoreboard-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.scoreboard-label {
+  color: var(--terminal-muted);
+  font-family: var(--font-pixel);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}
+
+.scoreboard-digits {
+  position: relative;
+  font-family: var(--font-pixel);
+  font-size: clamp(2.5rem, 3.8vw, 3.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.scoreboard-digits-ghost {
+  color: color-mix(in srgb, var(--terminal-green) 10%, transparent);
+}
+
+.scoreboard-digits-lit {
+  position: absolute;
+  inset: 0;
+  color: var(--terminal-green);
+  text-shadow: 0 0 16px var(--terminal-glow);
+}
+
+.scoreboard-team:nth-child(2) .scoreboard-digits {
+  font-size: clamp(1.7rem, 2.5vw, 2.3rem);
+}
+
+.scoreboard-team:nth-child(2) .scoreboard-digits-lit {
   color: var(--terminal-text);
+}
+
+.scoreboard-team:last-child .scoreboard-digits-lit {
+  color: var(--terminal-green-bright);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--terminal-green-bright) 55%, transparent);
+}
+
+.scoreboard-ticker {
+  margin: 0;
+  padding: 0.65rem 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--terminal-line);
+  color: var(--terminal-green-bright);
+  font-family: var(--font-pixel);
+  font-size: clamp(0.95rem, 1.1vw, 1.15rem);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.scoreboard-links {
+  display: grid;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scoreboard-links > li {
+  display: grid;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+}
+
+.scoreboard-links a {
+  overflow: hidden;
+  color: var(--terminal-text);
+  font-family: var(--font-terminal);
+  font-size: clamp(0.82rem, 0.92vw, 0.95rem);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+.scoreboard-links a:hover,
+.scoreboard-links a:focus-visible {
+  color: var(--terminal-green-bright);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
-.contact-panel-action {
+.scoreboard-links .scoreboard-action {
   padding: 0;
   border: 0;
   color: var(--terminal-green);
   background: transparent;
   cursor: pointer;
-  font: inherit;
-  text-decoration: none;
-  transition: color 150ms ease;
+  font-family: var(--font-terminal);
+  font-size: clamp(0.82rem, 0.92vw, 0.95rem);
 }
 
-.contact-panel-action:hover,
-.contact-panel-action:focus-visible {
+.scoreboard-links .scoreboard-action:hover,
+.scoreboard-links .scoreboard-action:focus-visible {
   color: var(--terminal-green-bright);
 }
 
-/* The resume: a whole first page at true page proportions, dark-inverted */
-.contact-file {
-  display: flex;
-  align-items: flex-end;
-  gap: 1.1rem;
-  margin-top: 0.6rem !important;
+/* A basket: the ticker flashes and the visitor score pops */
+.contact-section[data-scored="true"] .scoreboard-ticker {
+  animation: scoreboard-flash 0.32s steps(1, end) 4;
 }
 
-.contact-file-thumb {
-  position: relative;
-  display: block;
-  width: clamp(7.5rem, 9vw, 9.5rem);
-  flex: none;
-  aspect-ratio: 8.5 / 11;
-  overflow: hidden;
-  border: 1px solid var(--terminal-line-strong);
-  transition:
-    border-color 160ms ease,
-    transform 160ms ease;
+.contact-section[data-scored="true"] .scoreboard-team:last-child .scoreboard-digits {
+  animation: scoreboard-pop 0.45s ease-out;
 }
 
-.contact-file-thumb .resume-preview-document {
-  min-height: 100%;
-  filter: invert(0.92) hue-rotate(180deg);
+@keyframes scoreboard-flash {
+  50% {
+    color: var(--terminal-black);
+    background: var(--terminal-green-bright);
+  }
 }
 
-.contact-file-thumb .resume-preview-status {
-  min-height: 100%;
-  font-size: 0.5rem;
+@keyframes scoreboard-pop {
+  40% {
+    transform: scale(1.25);
+  }
 }
 
-.contact-file-thumb:hover,
-.contact-file-thumb:focus-visible {
-  border-color: var(--terminal-green-bright);
-  transform: translateY(-3px);
+@media (prefers-reduced-motion: reduce) {
+  .contact-section * {
+    animation: none !important;
+  }
 }
 
-.contact-file-meta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.3rem;
-}
+/* Short screens: shrink the board and lower the rim so they never overlap */
+@media (min-width: 700px) and (max-height: 800px) {
+  .contact-hoop {
+    --board-h: 7rem;
+    --rim-h: 12rem;
+  }
 
-.contact-file-name {
-  color: var(--terminal-text);
-}
+  .scoreboard {
+    padding: 0.75rem 1rem 0.7rem;
+  }
 
-.contact-file-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.9rem;
-}
+  .scoreboard-digits {
+    font-size: 2.3rem;
+  }
 
-.contact-file-meta > .term-readout-caret {
-  margin-left: 0;
-}
+  .scoreboard-ticker {
+    padding: 0.45rem 0;
+  }
 
-.contact-envelope {
-  position: absolute;
-  left: clamp(3rem, 9vw, 9rem);
-  width: clamp(6rem, 8vw, 8rem);
-  aspect-ratio: 1;
-}
-
-.resume-preview-document {
-  width: 100%;
-  min-height: 100%;
-  background: #ffffff;
-}
-
-.resume-preview-document .react-pdf__message,
-.resume-preview-status {
-  display: grid;
-  min-height: 12rem;
-  place-items: center;
-  color: #151515;
-  font-family: var(--font-pixel);
-  font-size: 0.65rem;
-  letter-spacing: 0.08em;
-}
-
-.resume-preview-document canvas {
-  display: block;
-  max-width: 100%;
-  height: auto !important;
+  .scoreboard-links > li {
+    padding: 0.2rem 0;
+  }
 }
 
 .portfolio-ball[data-unused="true"] {
@@ -374,7 +504,6 @@ a.contact-panel-value:focus-visible {
 .portfolio-ball {
   z-index: 30;
 }
-
 .launch-scratch-work {
   /* Gap between the ball's center line and the near edge of the notes */
   --launch-scratch-shift: 1.75rem;
@@ -993,7 +1122,7 @@ a.contact-panel-value:focus-visible {
   font-size: 1rem;
 }
 
-.mobile-contact-section .contact-panel {
+.mobile-contact-section .scoreboard {
   margin-top: 2rem;
 }
 
@@ -3674,8 +3803,7 @@ a:focus-visible {
   content: "";
 }
 
-.experience-stop[data-mode="world"] .pixel-emblem,
-.contact-envelope .pixel-emblem {
+.experience-stop[data-mode="world"] .pixel-emblem {
   animation: pixel-emblem-float 2.4s steps(2, jump-none) infinite;
 }
 
@@ -4047,8 +4175,7 @@ a:focus-visible {
   font-size: clamp(1.7rem, 7.5vw, 2.4rem);
 }
 
-.experience-mobile-route .term-readout-lines > li,
-.mobile-contact-section .term-readout-lines > li {
+.experience-mobile-route .term-readout-lines > li {
   flex-wrap: wrap;
 }
 

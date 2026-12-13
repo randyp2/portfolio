@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import ContactPanel from "../contact/ContactPanel";
+import Scoreboard from "../contact/Scoreboard";
 
 const MobileContact: React.FC = () => (
   <section id="contact" className="mobile-contact-section">
@@ -19,7 +19,7 @@ const MobileContact: React.FC = () => (
         to settle? My inbox is open.
       </p>
 
-      <ContactPanel />
+      <Scoreboard visitorScore={0} message="GAME ON" isClockRunning={false} />
     </motion.div>
   </section>
 );

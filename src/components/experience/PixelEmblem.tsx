@@ -1,9 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  PIXEL_EMBLEMS,
-  PIXEL_EMBLEM_SIZE,
-  type PixelEmblemName,
-} from "./pixelEmblems";
+import type { ExperienceEmblem } from "../../content/experience";
+import { PIXEL_EMBLEMS, PIXEL_EMBLEM_SIZE } from "./pixelEmblems";
 
 const GLITCH_MS = 420;
 /** Pixels overlap slightly so anti-aliasing never shows seams between them. */
@@ -16,7 +13,7 @@ const PIXEL_CLASS: Readonly<Record<string, string>> = {
 };
 
 interface PixelEmblemProps {
-  emblem: PixelEmblemName;
+  emblem: ExperienceEmblem;
   /** Changes on each ball hit; every change replays the glitch. */
   glitchKey?: number;
 }

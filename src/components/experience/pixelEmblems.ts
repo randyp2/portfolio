@@ -4,12 +4,9 @@
  */
 import type { ExperienceEmblem } from "../../content/experience";
 
-/** Experience emblems plus the contact envelope. */
-export type PixelEmblemName = ExperienceEmblem | "envelope";
-
 export const PIXEL_EMBLEM_SIZE = 16;
 
-export const PIXEL_EMBLEMS: Readonly<Record<PixelEmblemName, readonly string[]>> = {
+export const PIXEL_EMBLEMS: Readonly<Record<ExperienceEmblem, readonly string[]>> = {
   monitor: [
     "................",
     ".GGGGGGGGGGGGGG.",
@@ -98,24 +95,6 @@ export const PIXEL_EMBLEMS: Readonly<Record<PixelEmblemName, readonly string[]>>
     "....GG....GG....",
     "...GGGGGGGGGG...",
     "..GG........GG..",
-    "................",
-  ],
-  envelope: [
-    "................",
-    ".............PP.",
-    ".............PP.",
-    ".GGGGGGGGGGGGGG.",
-    ".GTG........GTG.",
-    ".G.TG......GT.G.",
-    ".G..TG....GT..G.",
-    ".G...TG..GT...G.",
-    ".G....TPPT....G.",
-    ".G.....PP.....G.",
-    ".G............G.",
-    ".GD..........DG.",
-    ".GDD........DDG.",
-    ".GGGGGGGGGGGGGG.",
-    "................",
     "................",
   ],
 };
