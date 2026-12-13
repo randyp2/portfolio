@@ -73,6 +73,9 @@ const Ball: React.FC<BallProps> = ({
     if (isLightboxOpen || event.button !== 0 || dragStartRef.current) return;
 
     dragStartRef.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+    // Keeps the rest of this drag, including the release, coming to the page
+    // even after the pointer leaves the window
+    event.currentTarget.setPointerCapture(event.pointerId);
     setScratchNotes(null);
     setHasBeenInteractedWith(true);
   };
@@ -144,8 +147,8 @@ const Ball: React.FC<BallProps> = ({
       return true;
     };
 
-    const release = (event: PointerEvent) => {
-      if (!updatePull(event)) return;
+    /** Launches with the current aim and ends the drag. */
+    const launchFromAim = () => {
       const { ballLaunch: launch, ballY } = aimStore.getState();
       const ball = ballRef.current;
       if (launch && ball) {
@@ -171,17 +174,45 @@ const Ball: React.FC<BallProps> = ({
       launchTimeoutRef.current = window.setTimeout(() => setIsLaunching(false), 400);
     };
 
-    const cancel = (event: PointerEvent) => {
-      if (dragStartRef.current?.pointerId === event.pointerId) clearDrag();
+    const release = (event: PointerEvent) => {
+      if (updatePull(event)) launchFromAim();
     };
 
-    window.addEventListener("pointermove", updatePull);
+    const isDragging = (event: PointerEvent): boolean =>
+      dragStartRef.current?.pointerId === event.pointerId;
+
+    /**
+     * A move with no button held means the release happened where the page
+     * could not see it (outside the window). Shoot with the aim the player
+     * last saw instead of leaving the drag stuck to the next click.
+     */
+    const move = (event: PointerEvent) => {
+      if (!isDragging(event)) return;
+      if (event.buttons === 0) {
+        launchFromAim();
+        return;
+      }
+      updatePull(event);
+    };
+
+    // Capture also ends without a pointerup when the browser drops it
+    const loseCapture = (event: PointerEvent) => {
+      if (isDragging(event)) launchFromAim();
+    };
+
+    const cancel = (event: PointerEvent) => {
+      if (isDragging(event)) clearDrag();
+    };
+
+    window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", release);
+    window.addEventListener("lostpointercapture", loseCapture);
     window.addEventListener("pointercancel", cancel);
     window.addEventListener("blur", clearDrag);
     return () => {
-      window.removeEventListener("pointermove", updatePull);
+      window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", release);
+      window.removeEventListener("lostpointercapture", loseCapture);
       window.removeEventListener("pointercancel", cancel);
       window.removeEventListener("blur", clearDrag);
       clearDrag();
