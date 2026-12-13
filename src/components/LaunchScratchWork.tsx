@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { estimateFloorIntercept, type BallLaunch } from "../physics/ballLaunch";
 import type { SimplePhysics } from "../physics/SimplePhysics";
-import { useWorldStore } from "../state/useWorldStore";
+import { useStore } from "zustand";
+import type { BallAimStore } from "./ballAimStore";
 import { BALL_RADIUS } from "../typesConstants";
 import { readReelValue, type LaunchScratchValues } from "./launchScratchReel";
 import type { ScratchSide } from "./scratchSide";
@@ -15,6 +16,7 @@ export interface LaunchScratchSample {
 }
 
 interface LaunchScratchWorkProps {
+  aimStore: BallAimStore;
   launch: BallLaunch;
   physics: SimplePhysics;
   sample?: LaunchScratchSample;
@@ -71,8 +73,8 @@ function ScratchNumber({ field, value, fractionDigits = 0 }: ScratchNumberProps)
 }
 
 /** Shows the velocity components and free-flight equations above the ball. */
-export default function LaunchScratchWork({ launch, physics, sample, frozenValues, side }: LaunchScratchWorkProps) {
-  const ballY = useWorldStore((state) => sample?.ballY ?? state.ballY);
+export default function LaunchScratchWork({ aimStore, launch, physics, sample, frozenValues, side }: LaunchScratchWorkProps) {
+  const ballY = useStore(aimStore, (state) => sample?.ballY ?? state.ballY);
   const height = Math.max(0, (sample?.floorY ?? physics.worldHeight) - BALL_RADIUS - ballY);
   const displayedLaunch = sample?.launch ?? launch;
   const intercept = estimateFloorIntercept(displayedLaunch, height, sample?.gravity ?? physics.ballGravityY);

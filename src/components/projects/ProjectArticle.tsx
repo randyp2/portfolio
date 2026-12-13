@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
 import { formatPostDate, getProjectPost } from "../../content/projectPosts";
 import type { ShowcaseProject } from "../../content/projects";
 import { useWorldStore } from "../../state/useWorldStore";
+import ArticleBall from "./ArticleBall";
 import ArticleBlock from "./ArticleBlock";
 import ProjectMedia from "./ProjectMedia";
 import { getExhibitButtonId, getProjectMediaLayoutId } from "./projectIds";
@@ -161,6 +162,7 @@ const ProjectArticle: React.FC<ProjectArticleProps> = ({
 
   const hasSharedHero = fromScreen && !isHeroDetached;
 
+
   return createPortal(
     <AnimatePresence>
       {item && post && previous && next && (
@@ -197,6 +199,7 @@ const ProjectArticle: React.FC<ProjectArticleProps> = ({
               <motion.div
                 key={`hero-${item.slug}-${hasSharedHero}`}
                 ref={heroRef}
+                data-article-collider
                 layoutId={hasSharedHero ? getProjectMediaLayoutId(item.slug) : undefined}
                 className="project-article-hero project-media-frame"
                 initial={fromScreen ? false : { opacity: 0 }}
@@ -214,7 +217,11 @@ const ProjectArticle: React.FC<ProjectArticleProps> = ({
                 transition={{ delay: fromScreen ? 0.18 : 0.05, duration: 0.3 }}
               >
                 <header className="project-article-header">
-                  <h2 id="project-article-title" className="project-article-title">
+                  <h2
+                    id="project-article-title"
+                    className="project-article-title"
+                    data-article-collider
+                  >
                     {item.project.title}
                   </h2>
                   <p className="project-article-meta">
@@ -232,6 +239,7 @@ const ProjectArticle: React.FC<ProjectArticleProps> = ({
                     {item.project.links.map((link) => (
                       <a
                         key={link.href}
+                        data-article-collider
                         href={link.href}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -256,14 +264,22 @@ const ProjectArticle: React.FC<ProjectArticleProps> = ({
             </article>
 
             <nav className="project-article-nav" aria-label="Other projects">
-              <button type="button" onClick={() => onShow(previous.slug)}>
+              <button
+                type="button"
+                data-article-collider
+                onClick={() => onShow(previous.slug)}
+              >
                 <ChevronLeft aria-hidden="true" />
                 <span>
                   <span className="project-article-nav-hint">Previous</span>
                   {previous.project.title}
                 </span>
               </button>
-              <button type="button" onClick={() => onShow(next.slug)}>
+              <button
+                type="button"
+                data-article-collider
+                onClick={() => onShow(next.slug)}
+              >
                 <span>
                   <span className="project-article-nav-hint">Next</span>
                   {next.project.title}
@@ -272,6 +288,8 @@ const ProjectArticle: React.FC<ProjectArticleProps> = ({
               </button>
             </nav>
           </div>
+
+          <ArticleBall scrollRef={scrollRef} contentKey={item.slug} />
         </motion.div>
       )}
     </AnimatePresence>,

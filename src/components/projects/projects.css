@@ -466,7 +466,8 @@
 }
 
 .project-article-links a:hover,
-.project-article-links a:focus-visible {
+.project-article-links a:focus-visible,
+.project-article-links a.is-ball-hit {
   border-color: var(--terminal-green);
   color: var(--terminal-black);
   outline: none;
@@ -477,7 +478,8 @@
 }
 
 .project-article-links a:hover::before,
-.project-article-links a:focus-visible::before {
+.project-article-links a:focus-visible::before,
+.project-article-links a.is-ball-hit::before {
   opacity: 1;
   transform: scaleX(1);
   transition:
@@ -497,12 +499,14 @@
 
 /* External links point "away"; GitHub just lifts */
 .project-article-links a:hover .lucide-external-link,
-.project-article-links a:focus-visible .lucide-external-link {
+.project-article-links a:focus-visible .lucide-external-link,
+.project-article-links a.is-ball-hit .lucide-external-link {
   transform: translate(2px, -2px);
 }
 
 .project-article-links a:hover .lucide-github,
-.project-article-links a:focus-visible .lucide-github {
+.project-article-links a:focus-visible .lucide-github,
+.project-article-links a.is-ball-hit .lucide-github {
   transform: translateY(-2px) rotate(-8deg);
 }
 
@@ -549,7 +553,8 @@
 }
 
 .project-article-nav button:hover,
-.project-article-nav button:focus-visible {
+.project-article-nav button:focus-visible,
+.project-article-nav button.is-ball-hit {
   color: var(--terminal-green-bright);
   outline: none;
 }
@@ -569,6 +574,22 @@
 .project-article-nav button:last-child:hover svg,
 .project-article-nav button:last-child:focus-visible svg {
   transform: translateX(4px);
+}
+
+/*
+ * Screen-space layer for the article ball. Scrolling passes through it;
+ * only the ball itself takes pointer input.
+ */
+.article-ball-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.article-ball-layer .portfolio-ball {
+  pointer-events: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {

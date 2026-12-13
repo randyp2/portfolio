@@ -542,6 +542,7 @@ const WorldCanvas: React.FC = () => {
       {/* Ball */}
       <Ball
         physics={physics}
+        aimStore={useWorldStore}
         onLaunch={handleLaunch}
         ballRef={ballRef}
       />

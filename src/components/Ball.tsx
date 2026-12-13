@@ -6,10 +6,13 @@ import { chooseScratchSide, type ScratchSide } from "./scratchSide";
 import type { SimplePhysics } from "../physics/SimplePhysics";
 import { BALL_RADIUS } from "../typesConstants";
 import thudSound from "../assets/ball-thud.mp3";
-import { useWorldStore } from "../state/useWorldStore";
+import { useStore } from "zustand";
+import type { BallAimStore } from "./ballAimStore";
 
 interface BallProps {
   physics: SimplePhysics;
+  /** Aim state for this ball; the world ball passes `useWorldStore`. */
+  aimStore: BallAimStore;
   onLaunch: (vx: number, vy: number) => void;
   ballRef: React.RefObject<HTMLDivElement | null>;
   isScrolling?: boolean;
@@ -31,6 +34,7 @@ const SCRATCH_RESULT_DELAY_MS = 350;
 
 const Ball: React.FC<BallProps> = ({
   physics,
+  aimStore,
   onLaunch,
   ballRef,
   isScrolling = false,
@@ -44,13 +48,13 @@ const Ball: React.FC<BallProps> = ({
   // Last side the notes used; the next aim keeps it until it clearly flips
   const scratchSideRef = useRef<ScratchSide>("right");
   const launchTimeoutRef = useRef<number>(0);
-  const isLightboxOpen = useWorldStore((state) => state.isLightboxOpen);
-  const ballLaunch = useWorldStore((state) => state.isLightboxOpen ? null : state.ballLaunch);
+  const isLightboxOpen = useStore(aimStore, (state) => state.isLightboxOpen);
+  const ballLaunch = useStore(aimStore, (state) => state.isLightboxOpen ? null : state.ballLaunch);
 
   const clearDrag = useCallback(() => {
     dragStartRef.current = null;
-    useWorldStore.getState().setBallPull(null);
-  }, []);
+    aimStore.getState().setBallPull(null);
+  }, [aimStore]);
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (isLightboxOpen || event.button !== 0 || dragStartRef.current) return;
@@ -104,7 +108,7 @@ const Ball: React.FC<BallProps> = ({
   useEffect(() => {
     if (!ballLaunch) return;
     const timeout = window.setTimeout(() => {
-      const { ballLaunch: currentLaunch, ballY } = useWorldStore.getState();
+      const { ballLaunch: currentLaunch, ballY } = aimStore.getState();
       if (currentLaunch !== ballLaunch) return;
       setScratchNotes({
         phase: "settled",
@@ -112,7 +116,7 @@ const Ball: React.FC<BallProps> = ({
       });
     }, SCRATCH_RESULT_DELAY_MS);
     return () => window.clearTimeout(timeout);
-  }, [ballLaunch, physics]);
+  }, [aimStore, ballLaunch, physics]);
 
   useEffect(() => {
     if (isLightboxOpen) return;
@@ -120,7 +124,7 @@ const Ball: React.FC<BallProps> = ({
     const updatePull = (event: PointerEvent): boolean => {
       const dragStart = dragStartRef.current;
       if (dragStart?.pointerId !== event.pointerId) return false;
-      useWorldStore.getState().setBallPull({
+      aimStore.getState().setBallPull({
         x: dragStart.x - event.clientX,
         y: dragStart.y - event.clientY,
       });
@@ -129,7 +133,7 @@ const Ball: React.FC<BallProps> = ({
 
     const release = (event: PointerEvent) => {
       if (!updatePull(event)) return;
-      const { ballLaunch: launch, ballY } = useWorldStore.getState();
+      const { ballLaunch: launch, ballY } = aimStore.getState();
       const ball = ballRef.current;
       if (launch && ball) {
         const rect = ball.getBoundingClientRect();
@@ -169,7 +173,7 @@ const Ball: React.FC<BallProps> = ({
       window.removeEventListener("blur", clearDrag);
       clearDrag();
     };
-  }, [ballRef, physics, isLightboxOpen, clearDrag, onLaunch]);
+  }, [aimStore, ballRef, physics, isLightboxOpen, clearDrag, onLaunch]);
 
   const ballRect = ballLaunch ? ballRef.current?.getBoundingClientRect() : undefined;
   const scratchSide = ballLaunch && ballRect
@@ -209,6 +213,7 @@ const Ball: React.FC<BallProps> = ({
       >
         {ballLaunch && (
           <LaunchScratchWork
+            aimStore={aimStore}
             launch={ballLaunch}
             physics={physics}
             sample={sample}
@@ -233,6 +238,7 @@ const Ball: React.FC<BallProps> = ({
           onAnimationEnd={() => setScratchNotes(null)}
         >
           <LaunchScratchWork
+            aimStore={aimStore}
             launch={releasedNotes.sample.launch}
             physics={physics}
             sample={releasedNotes.sample}
