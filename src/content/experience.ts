@@ -11,7 +11,7 @@ export type ExperienceEmblem =
  * One win, printed as a terminal line. Roles without a number show "[ok]".
  */
 export interface ExperienceHighlight {
-  /** A headline number that counts up, e.g. "3x" or "$30K". */
+  /** A headline number that counts up, e.g. "3x" or "100+". */
   figure?: string;
   title: string;
 }
@@ -88,7 +88,7 @@ export const EXPERIENCE_PATH: readonly ExperiencePathItem[] = [
     period: "May 2026 – Present",
     role: "Software / Systems Engineering Intern",
     highlights: [
-      { figure: "$30K", title: "Hardware cost avoided" },
+      { title: "Built a C++23 telemetry simulator" },
       { figure: "100+", title: "Channels made visible" },
     ],
     tags: ["C++", "PySide6", "IRIG-106"],
@@ -97,10 +97,10 @@ export const EXPERIENCE_PATH: readonly ExperiencePathItem[] = [
     emblem: "chart",
     isUpcoming: true,
     logName: "wolverine",
-    organization: "Chicago, IL",
+    organization: "Wolverine Trading · Chicago, IL",
     period: "Summer 2027",
-    role: "Wolverine Trading",
-    highlights: [],
+    role: "Software Engineer",
+    highlights: [{ title: "High-performance modern C++ development" }],
     tags: [],
   },
 ] as const;

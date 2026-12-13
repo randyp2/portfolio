@@ -4,7 +4,7 @@ const COUNT_MS = 900;
 const NUMBER_PATTERN = /^(\D*)(\d+)(.*)$/;
 
 interface CountUpProps {
-  /** e.g. "$30K": the digits count up, the prefix and suffix stay put. */
+  /** e.g. "100+": the digits count up, the prefix and suffix stay put. */
   value: string;
   play: boolean;
   delayMs?: number;

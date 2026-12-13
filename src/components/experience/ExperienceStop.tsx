@@ -162,35 +162,37 @@ const ExperienceStop: React.FC<ExperienceStopProps> = ({
 
         <TermReadout title={`~/experience/${logName}.log`}>
           <ReadoutCommand text="cat wins.log" delayMs={400} />
+          <ul className="term-readout-lines">
+            {item.highlights.map((highlight, index) => (
+              <ReadoutLine
+                key={highlight.title}
+                label={highlight.title}
+                delayMs={LINE_DELAY_MS + index * LINE_STAGGER_MS}
+                value={
+                  highlight.figure ? (
+                    <strong className="term-readout-figure">
+                      <CountUp
+                        value={highlight.figure}
+                        play={shouldCount}
+                        delayMs={LINE_DELAY_MS + index * LINE_STAGGER_MS}
+                      />
+                    </strong>
+                  ) : item.isUpcoming ? (
+                    <span className="term-readout-queued">[queued]</span>
+                  ) : (
+                    <span className="term-readout-ok">[ok]</span>
+                  )
+                }
+              />
+            ))}
+          </ul>
           {item.isUpcoming ? (
-            <ReadoutPrint delayMs={LINE_DELAY_MS} className="term-readout-tail">
+            <ReadoutPrint delayMs={stackCommandDelay} className="term-readout-tail">
               {"> loading next level..."}
               <span className="term-readout-caret" aria-hidden="true" />
             </ReadoutPrint>
           ) : (
             <>
-              <ul className="term-readout-lines">
-                {item.highlights.map((highlight, index) => (
-                  <ReadoutLine
-                    key={highlight.title}
-                    label={highlight.title}
-                    delayMs={LINE_DELAY_MS + index * LINE_STAGGER_MS}
-                    value={
-                      highlight.figure ? (
-                        <strong className="term-readout-figure">
-                          <CountUp
-                            value={highlight.figure}
-                            play={shouldCount}
-                            delayMs={LINE_DELAY_MS + index * LINE_STAGGER_MS}
-                          />
-                        </strong>
-                      ) : (
-                        <span className="term-readout-ok">[ok]</span>
-                      )
-                    }
-                  />
-                ))}
-              </ul>
               <ReadoutCommand text="ls stack/" delayMs={stackCommandDelay} typeMs={320} />
               <ReadoutPrint delayMs={stackCommandDelay + 400} className="term-readout-tail">
                 <span className="sr-only">Stack: </span>

@@ -4164,6 +4164,10 @@ a:focus-visible {
   color: var(--terminal-green);
 }
 
+.term-readout-queued {
+  color: var(--ball-leather);
+}
+
 .term-readout-tail {
   color: var(--terminal-muted);
   white-space: pre-wrap;

@@ -11,7 +11,7 @@ interface LinkedInPreviewProps {
 const RECENT_EXPERIENCE = [
   {
     description:
-      "Built a real-time C++ telemetry simulator and PySide6 dashboard for 100+ channels, replacing roughly $30K in hardware-dependent range testing.",
+      "Built a real-time C++23 telemetry simulator and a PySide6 dashboard for watching 100+ channels.",
     location: "Las Vegas, NV",
     organization: "JT4, LLC",
     period: "May 2026 – Present",
