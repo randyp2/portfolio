@@ -1318,6 +1318,9 @@ a:focus-visible {
   max-width: 32ch;
   margin: clamp(1rem, 2vw, 1.5rem) 0 0;
   color: var(--terminal-muted);
+  font-family: var(--font-readable);
+  font-size: clamp(1.05rem, 1.35vw, 1.35rem);
+  line-height: 1.5;
 }
 
 .hero-arrow-slot {
@@ -1391,9 +1394,6 @@ a:focus-visible {
 
 .gravity-chamber::before {
   left: 0;
-  font-family: var(--font-readable);
-  font-size: clamp(1.05rem, 1.35vw, 1.35rem);
-  line-height: 1.5;
 }
 
 .gravity-chamber::after {
