@@ -41,11 +41,56 @@ const ShotClock: React.FC<{ isRunning: boolean }> = ({ isRunning }) => {
   );
 };
 
+/** Every way to reach Randy, as scoreboard rows. Never depends on scoring. */
+export const ScoreboardLinks: React.FC = () => {
+  const [copied, copyEmail] = useCopyEmail(CONTACT_EMAIL);
+
+  return (
+    <ul className="scoreboard-links">
+      <li>
+        <span className="scoreboard-label">Email</span>
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        <button
+          type="button"
+          className="scoreboard-action"
+          onClick={() => void copyEmail()}
+          aria-label={copied ? "Email copied" : "Copy email address"}
+        >
+          {copied ? "[copied]" : "[copy]"}
+        </button>
+      </li>
+      {SOCIAL_LINKS.map((link) => (
+        <li key={link.label}>
+          <span className="scoreboard-label">{link.label}</span>
+          <a href={link.href} target="_blank" rel="noopener noreferrer">
+            {link.detail}
+          </a>
+        </li>
+      ))}
+      <li>
+        <span className="scoreboard-label">Resume</span>
+        <a href={RESUME_URL} target="_blank" rel="noopener noreferrer">
+          resume.pdf
+        </a>
+        <a
+          className="scoreboard-action"
+          href={RESUME_URL}
+          download={RESUME_FILE_NAME}
+        >
+          [download]
+        </a>
+      </li>
+    </ul>
+  );
+};
+
 interface ScoreboardProps {
   visitorScore: number;
   /** Shown on the ticker line; announced politely to screen readers. */
   message: string;
   isClockRunning: boolean;
+  /** Leaves out the link rows, for layouts that show ScoreboardLinks elsewhere. */
+  hideLinks?: boolean;
 }
 
 /**
@@ -56,65 +101,28 @@ const Scoreboard: React.FC<ScoreboardProps> = ({
   visitorScore,
   message,
   isClockRunning,
-}) => {
-  const [copied, copyEmail] = useCopyEmail(CONTACT_EMAIL);
-
-  return (
-    <div className="scoreboard">
-      <div className="scoreboard-score">
-        <div className="scoreboard-team">
-          <span className="scoreboard-label">Randy</span>
-          <LedDigits value="00" />
-        </div>
-        {/* A basket resets the shot clock */}
-        <ShotClock key={visitorScore} isRunning={isClockRunning} />
-        <div className="scoreboard-team">
-          <span className="scoreboard-label">You</span>
-          <LedDigits value={toDigits(visitorScore)} />
-        </div>
+  hideLinks = false,
+}) => (
+  <div className="scoreboard">
+    <div className="scoreboard-score">
+      <div className="scoreboard-team">
+        <span className="scoreboard-label">Randy</span>
+        <LedDigits value="00" />
       </div>
-
-      <p className="scoreboard-ticker" aria-live="polite">
-        {message}
-      </p>
-
-      <ul className="scoreboard-links">
-        <li>
-          <span className="scoreboard-label">Email</span>
-          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-          <button
-            type="button"
-            className="scoreboard-action"
-            onClick={() => void copyEmail()}
-            aria-label={copied ? "Email copied" : "Copy email address"}
-          >
-            {copied ? "[copied]" : "[copy]"}
-          </button>
-        </li>
-        {SOCIAL_LINKS.map((link) => (
-          <li key={link.label}>
-            <span className="scoreboard-label">{link.label}</span>
-            <a href={link.href} target="_blank" rel="noopener noreferrer">
-              {link.detail}
-            </a>
-          </li>
-        ))}
-        <li>
-          <span className="scoreboard-label">Resume</span>
-          <a href={RESUME_URL} target="_blank" rel="noopener noreferrer">
-            resume.pdf
-          </a>
-          <a
-            className="scoreboard-action"
-            href={RESUME_URL}
-            download={RESUME_FILE_NAME}
-          >
-            [download]
-          </a>
-        </li>
-      </ul>
+      {/* A basket resets the shot clock */}
+      <ShotClock key={visitorScore} isRunning={isClockRunning} />
+      <div className="scoreboard-team">
+        <span className="scoreboard-label">You</span>
+        <LedDigits value={toDigits(visitorScore)} />
+      </div>
     </div>
-  );
-};
+
+    <p className="scoreboard-ticker" aria-live="polite">
+      {message}
+    </p>
+
+    {!hideLinks && <ScoreboardLinks />}
+  </div>
+);
 
 export default Scoreboard;

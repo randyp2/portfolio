@@ -16,7 +16,7 @@ export const COEFFICIENT_OF_FRICTION = 0.0005; // Friction coefficient for secon
 //   thanks: 8000,
 // } as const;
 export const SECTION_SPACING_MULTIPLIER = 1.6; // Multiplier for spacing between sections
-export const SKILL_SECTION_SPACING_MULTIPLIER = 0.5; // Smaller spacing for skill sections (closer together)
+export const SKILL_SECTION_SPACING_MULTIPLIER = 0.7; // Smaller spacing for skill sections; fits the widest title and roster
 export const EXPERIENCE_SECTION_IDS = [
   "experience",
   "experience-unlv-tutor",
@@ -32,6 +32,7 @@ export const SECTION_ORDER = [
   ...EXPERIENCE_SECTION_IDS,
   "projects",
   "languages",
+  "systems",
   "tools",
   "frameworks",
   "contact",

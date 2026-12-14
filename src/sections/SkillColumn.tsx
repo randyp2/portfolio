@@ -3,6 +3,29 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRangeOpacity } from "../hooks/useWorldFocus";
 import type { SimplePhysics } from "../physics/SimplePhysics";
 import { ChevronRight } from "lucide-react";
+import { getSkillBlockSize, type SkillBlockSize } from "../content/skills";
+import { SkillRoster } from "../components/SkillRoster";
+
+/** Block side length per tier: the main skill is largest, starters are big. */
+const BLOCK_SIDES: Readonly<Record<SkillBlockSize, number>> = {
+  main: 128,
+  starting: 100,
+  rotation: 74,
+};
+/**
+ * Every block shares one mass. Block stacks collide elastically, so a light
+ * block resting on a heavy one gets launched off it.
+ */
+const BLOCK_MASS = 4;
+/** Rotation and starter blocks vary by up to this much, so the pile looks dropped. */
+const BLOCK_JITTER_PX = 10;
+const SPAWN_COLUMN_OFFSET_PX = 75;
+/**
+ * A navbar jump drops the ball 100px left of `centerX`, so the pile spawns
+ * right of center: a block landing on the ball flings the whole pile.
+ */
+const SPAWN_CENTER_SHIFT_PX = 70;
+const SPAWN_ROW_GAP_PX = 150;
 
 interface SkillColumnProps {
   centerX: number;
@@ -12,30 +35,6 @@ interface SkillColumnProps {
   onSpawn: () => void;
   showArrow?: boolean;
 }
-
-const SKILL_DISPLAY_NAMES: Readonly<Record<string, string>> = {
-  java: "Java",
-  typescript: "TypeScript",
-  cpp: "C++",
-  c: "C",
-  csharp: "C#",
-  python: "Python",
-  sql: "SQL",
-  swift: "Swift",
-  go: "Go",
-  git: "Git",
-  docker: "Docker",
-  aws: "AWS",
-  supabase: "Supabase",
-  postman: "Postman",
-  springboot: "Spring Boot",
-  react: "React",
-  nextjs: "Next.js",
-  nodejs: "Node.js",
-  django: "Django",
-  postgresql: "PostgreSQL",
-  fastapi: "FastAPI",
-};
 
 const SkillColumn: React.FC<SkillColumnProps> = ({
   centerX,
@@ -68,23 +67,21 @@ const SkillColumn: React.FC<SkillColumnProps> = ({
   // Spawn blocks when opacity > 0.5 and physics is ready
   useEffect(() => {
     if (opacity > 0.5 && !hasSpawned && physics) {
-      // Spawn blocks in 2 columns (2xN layout)
+      // Two spawn columns, strongest skills dropping first
       skills.forEach((skill, index) => {
-        // 2 columns: even indices left, odd indices right
-        const column = index % 2;
+        const size = getSkillBlockSize(skill);
+        const side = BLOCK_SIDES[size];
+        const jitter = size === "main" ? 0 : Math.random() * BLOCK_JITTER_PX;
+        const columnOffset = index % 2 === 0 ? -SPAWN_COLUMN_OFFSET_PX : SPAWN_COLUMN_OFFSET_PX;
         const row = Math.floor(index / 2);
-
-        const columnOffset = column === 0 ? -50 : 50; // Left/right offset from center
-        const x = centerX + columnOffset;
-        const y = -200 - row * 100; // Smaller Y gap since 2 per row
 
         physics.addBlock(
           `skill-${skill}`,
-          x,
-          y,
-          70 + Math.random() * 20, // Width
-          70 + Math.random() * 20, // Height
-          4, // Mass
+          centerX + SPAWN_CENTER_SHIFT_PX + columnOffset,
+          -200 - row * SPAWN_ROW_GAP_PX,
+          side + jitter,
+          side + jitter,
+          BLOCK_MASS,
           skill, // Label for icon
         );
       });
@@ -123,16 +120,7 @@ const SkillColumn: React.FC<SkillColumnProps> = ({
         {title}
       </motion.span>
 
-      <ul
-        className="skill-column-list"
-        aria-label={`${title} skills`}
-      >
-        {skills.map((skill) => (
-          <li key={skill}>
-            {SKILL_DISPLAY_NAMES[skill] ?? skill}
-          </li>
-        ))}
-      </ul>
+      <SkillRoster title={title} skills={skills} />
 
       {/* Navigation arrow - keep going indicator */}
       {showArrow && (

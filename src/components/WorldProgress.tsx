@@ -24,7 +24,7 @@ const getSectionPath = (id: SectionId): string => {
   if (id === "intro") return "~";
   if (id === "thanks") return "~/exit";
   if (isExperienceSectionId(id)) return "~/experience";
-  if (id === "languages" || id === "tools" || id === "frameworks") {
+  if (id === "languages" || id === "systems" || id === "tools" || id === "frameworks") {
     return "~/skills";
   }
   return `~/${id}`;

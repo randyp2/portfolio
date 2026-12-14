@@ -40,6 +40,7 @@ import Thanks from "../sections/Thanks";
 
 import MassBlock from "./MassBlock";
 import SkillColumn from "@/sections/SkillColumn";
+import { SKILL_GROUPS } from "@/content/skills";
 
 /**
  * follow: the camera tracks the ball (default).
@@ -52,36 +53,10 @@ const PAN_SETTLE_MS = 700;
 /** The ball counts as on screen if its center is at least this far inside an edge. */
 const BALL_IN_VIEW_MARGIN_PX = 80;
 
-// Skill categories for each SkillColumn
-const LANGUAGE_SKILLS: readonly string[] = [
-  "java",
-  "typescript",
-  "cpp",
-  "c",
-  "csharp",
-  "python",
-  "sql",
-  "swift",
-  "go",
-];
-
-const TOOL_SKILLS: readonly string[] = [
-  "git",
-  "docker",
-  "aws",
-  "supabase",
-  "postman",
-];
-
-const FRAMEWORK_SKILLS: readonly string[] = [
-  "springboot",
-  "react",
-  "nextjs",
-  "nodejs",
-  "django",
-  "postgresql",
-  "fastapi",
-];
+/** Every skill column but the last sits close to the next one. */
+const CLOSE_SKILL_SECTION_IDS: ReadonlySet<SectionId> = new Set(
+  SKILL_GROUPS.slice(0, -1).map((group) => group.id),
+);
 
 /**
  * Desktop world: owns the physics loop and camera, and positions every
@@ -153,8 +128,7 @@ const WorldCanvas: React.FC = () => {
     for (const id of SECTION_ORDER) {
       map[id] = { x };
 
-      // Use smaller spacing for skill sections (languages, tools) so they're closer together
-      if (id === "languages" || id === "tools") {
+      if (CLOSE_SKILL_SECTION_IDS.has(id)) {
         x += SKILL_SECTION_SPACING;
       } else if (isExperienceSectionId(id)) {
         const checkpointIndex =
@@ -501,30 +475,17 @@ const WorldCanvas: React.FC = () => {
           onBoundsChange={handleColliderBounds}
         />
 
-        <SkillColumn
-          centerX={dynamicSections.languages.x}
-          title="LANGUAGES"
-          skills={LANGUAGE_SKILLS}
-          physics={physics}
-          onSpawn={handleSpawn}
-        />
-
-        <SkillColumn
-          centerX={dynamicSections.tools.x}
-          title="DEVELOPER TOOLS"
-          skills={TOOL_SKILLS}
-          physics={physics}
-          onSpawn={handleSpawn}
-        />
-
-        <SkillColumn
-          centerX={dynamicSections.frameworks.x}
-          title="FRAMEWORKS"
-          skills={FRAMEWORK_SKILLS}
-          physics={physics}
-          onSpawn={handleSpawn}
-          showArrow={false}
-        />
+        {SKILL_GROUPS.map((group, index) => (
+          <SkillColumn
+            key={group.id}
+            centerX={dynamicSections[group.id].x}
+            title={group.title}
+            skills={group.skills}
+            physics={physics}
+            onSpawn={handleSpawn}
+            showArrow={index < SKILL_GROUPS.length - 1}
+          />
+        ))}
 
         <Contact
           centerX={dynamicSections.contact.x}

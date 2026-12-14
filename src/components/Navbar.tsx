@@ -47,11 +47,10 @@ const experienceSections: {
 
 const skillSections: { id: SectionId; label: string }[] = [
   { id: "languages", label: "languages" },
-  { id: "tools", label: "developer-tools" },
-  { id: "frameworks", label: "frameworks" },
+  { id: "systems", label: "systems" },
+  { id: "tools", label: "tools-testing" },
+  { id: "frameworks", label: "frameworks-data" },
 ];
-
-const mobileSkillIds: SectionId[] = ["languages", "tools", "frameworks"];
 
 const Navbar: React.FC = () => {
   const jumpTo = useWorldStore((state) => state.jumpTo);
@@ -82,10 +81,7 @@ const Navbar: React.FC = () => {
     setIsSkillsExpanded(false);
 
     window.setTimeout(() => {
-      const mobileId = mobileSkillIds.includes(sectionId)
-        ? "skills"
-        : sectionId;
-      const element = document.getElementById(mobileId);
+      const element = document.getElementById(sectionId);
       if (!element) return;
 
       const navbarOffset = 72;

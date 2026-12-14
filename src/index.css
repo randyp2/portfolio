@@ -1246,23 +1246,6 @@
   color: var(--terminal-black);
 }
 
-.mobile-contact-section {
-  padding: 4rem 1rem;
-}
-
-.mobile-contact-heading {
-  font-size: clamp(4.5rem, 23vw, 7rem);
-}
-
-.mobile-contact-description {
-  margin-top: 1.8rem;
-  font-size: 1rem;
-}
-
-.mobile-contact-section .scoreboard {
-  margin-top: 2rem;
-}
-
 .navbar-shell {
   pointer-events: none;
 }
@@ -3390,38 +3373,6 @@ a:focus-visible {
   text-transform: uppercase;
 }
 
-.skill-column-list {
-  position: absolute;
-  top: clamp(12rem, 23vh, 14rem);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0;
-  padding: 0;
-  color: var(--terminal-text);
-  font-family: var(--font-pixel);
-  font-size: clamp(0.9rem, 1.15vw, 1.25rem);
-  font-weight: 600;
-  letter-spacing: 0.045em;
-  line-height: 1.4;
-  list-style: none;
-  white-space: nowrap;
-}
-
-.skill-column-list > li {
-  display: inline-flex;
-  align-items: center;
-}
-
-.skill-column-list > li:not(:last-child)::after {
-  margin-inline: clamp(0.55rem, 0.85vw, 0.95rem);
-  color: var(--terminal-muted);
-  content: "//";
-  font-family: var(--font-terminal);
-  font-size: 0.72em;
-  letter-spacing: 0;
-}
-
 .skill-physics-block {
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--terminal-green) 42%, transparent);
@@ -3450,6 +3401,125 @@ a:focus-visible {
   z-index: 1;
   display: grid;
   place-items: center;
+}
+
+/* ---------- Skill tiers: starters are bigger and brighter ---------- */
+
+.skill-physics-block[data-size="rotation"] {
+  border-color: color-mix(in srgb, var(--terminal-green) 24%, transparent);
+}
+
+.skill-physics-block[data-size="starting"] {
+  border-color: var(--terminal-line-strong);
+  box-shadow:
+    0 10px 22px rgba(0, 0, 0, 0.36),
+    0 0 16px var(--terminal-glow),
+    inset 0 1px 0 color-mix(in srgb, var(--terminal-green-bright) 24%, transparent);
+}
+
+.skill-physics-block[data-size="main"] {
+  border: 2px solid var(--ball-leather);
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.42),
+    0 0 22px color-mix(in srgb, var(--ball-leather) 35%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--ball-highlight) 30%, transparent);
+}
+
+.skill-physics-block[data-size="starting"] .skill-physics-block-icon svg {
+  width: 52px;
+  height: 52px;
+}
+
+.skill-physics-block[data-size="main"] .skill-physics-block-icon svg {
+  width: 64px;
+  height: 64px;
+}
+
+.skill-main-tag {
+  padding: 0.12rem 0.35rem;
+  border: 1px solid var(--ball-leather);
+  color: var(--ball-leather);
+  font-family: var(--font-terminal);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.skill-block-tag {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  z-index: 1;
+  background: var(--terminal-ink);
+  transform: translateX(-50%);
+}
+
+/* The roster: starters with where they were used, then the rotation */
+.skill-roster {
+  position: absolute;
+  top: clamp(12rem, 23vh, 14rem);
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  font-family: var(--font-pixel);
+}
+
+.skill-roster-row {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+}
+
+.skill-roster-label {
+  color: var(--terminal-muted);
+  font-family: var(--font-terminal);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.skill-roster ul {
+  display: flex;
+  gap: clamp(1rem, 1.6vw, 1.75rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-roster li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.skill-roster-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  white-space: nowrap;
+}
+
+.skill-roster-row[data-tier="starting"] .skill-roster-name {
+  color: var(--terminal-green-bright);
+  font-size: clamp(1rem, 1.25vw, 1.35rem);
+}
+
+.skill-roster-row[data-tier="rotation"] .skill-roster-name {
+  color: var(--terminal-muted);
+  font-size: clamp(0.8rem, 0.95vw, 1rem);
+}
+
+.skill-roster-used {
+  color: var(--terminal-muted);
+  font-family: var(--font-terminal);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
 }
 
 .experience-section {

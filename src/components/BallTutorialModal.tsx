@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { MousePointer2, X } from "lucide-react";
+import { MousePointer2, Pointer, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 
 const FOCUSABLE_SELECTOR =
@@ -93,7 +93,7 @@ const BallTutorialModal: React.FC<BallTutorialModalProps> = ({
         <header className="ball-tutorial-header">
           <span>
             {isMobile
-              ? "00 // mobile briefing"
+              ? "00 // pocket edition"
               : "00 // navigation protocol"}
           </span>
           <button
@@ -108,16 +108,14 @@ const BallTutorialModal: React.FC<BallTutorialModalProps> = ({
         <div className="ball-tutorial-content">
           <div className="ball-tutorial-copy">
             <p className="ball-tutorial-kicker">
-              {isMobile ? "DESKTOP RECOMMENDED" : "HOW TO MOVE"}
+              {isMobile ? "HOW TO PLAY" : "HOW TO MOVE"}
             </p>
             <h2 id="ball-tutorial-title">
-              {isMobile
-                ? "MORE FUN ON A BIG SCREEN."
-                : "DRAG. AIM. LAUNCH."}
+              {isMobile ? "FLICK. SCROLL. SCORE." : "DRAG. AIM. LAUNCH."}
             </h2>
             <p id="ball-tutorial-description">
               {isMobile
-                ? "This mobile version is built for scrolling. Open the portfolio on a desktop for the full ball-powered experience shown below."
+                ? "The ball rides the bottom of your screen. Drag back from it and let go to shoot, and sink one at the end to unlock my resume. Swipe anywhere else to scroll."
                 : "Pull away from where you want to go. The vector previews your direction, then releasing launches the ball."}
             </p>
           </div>
@@ -163,7 +161,7 @@ const BallTutorialModal: React.FC<BallTutorialModalProps> = ({
             </span>
             <span className="ball-tutorial-demo-ball" />
             <span className="ball-tutorial-pointer">
-              <MousePointer2 aria-hidden="true" />
+              {isMobile ? <Pointer aria-hidden="true" /> : <MousePointer2 aria-hidden="true" />}
             </span>
           </div>
 
@@ -171,7 +169,7 @@ const BallTutorialModal: React.FC<BallTutorialModalProps> = ({
             <span aria-hidden="true">i</span>
             <p>
               {isMobile
-                ? "Everything is still here on mobile. Use the menu or scroll normally."
+                ? "Every section is also in the menu. The full side-scrolling world is on desktop."
                 : "The ball is a fun way to explore, but every section is still available from the navbar."}
             </p>
           </div>
@@ -183,7 +181,7 @@ const BallTutorialModal: React.FC<BallTutorialModalProps> = ({
             onClick={onComplete}
           >
             <span>
-              {isMobile ? "CONTINUE ON MOBILE" : "OPEN WORLD"}
+              {isMobile ? "START" : "OPEN WORLD"}
             </span>
             <span aria-hidden="true">→</span>
           </button>

@@ -21,7 +21,8 @@ interface HoopProps {
   openingRef: React.RefObject<HTMLDivElement | null>;
   /** Changes on each basket; every change swishes the net. */
   basketKey: number;
-  layoutKey: number;
+  /** Desktop only: re-measures the colliders for the world. */
+  layoutKey?: number;
   onBoundsChange?: ColliderBoundsHandler;
 }
 
@@ -33,7 +34,7 @@ interface HoopProps {
 const Hoop: React.FC<HoopProps> = ({
   openingRef,
   basketKey,
-  layoutKey,
+  layoutKey = 0,
   onBoundsChange,
 }) => {
   const backboardRef = useRef<HTMLDivElement>(null);
@@ -54,10 +55,19 @@ const Hoop: React.FC<HoopProps> = ({
 
   return (
     <div className="contact-hoop" aria-hidden="true">
-      <div ref={backboardRef} className="contact-hoop-backboard" />
+      {/* data-collider-id makes these colliders for the mobile ball too */}
+      <div
+        ref={backboardRef}
+        className="contact-hoop-backboard"
+        data-collider-id={HOOP_BACKBOARD_COLLIDER}
+      />
       <div className="contact-hoop-pole" />
       <div className="contact-hoop-rim">
-        <div ref={lipRef} className="contact-hoop-lip" />
+        <div
+          ref={lipRef}
+          className="contact-hoop-lip"
+          data-collider-id={HOOP_LIP_COLLIDER}
+        />
         <div ref={openingRef} className="contact-hoop-opening" />
       </div>
       <motion.svg

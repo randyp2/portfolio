@@ -1,0 +1,439 @@
+/* ---------- Phone layout: the ball, its dock, and the court ---------- */
+
+/* Room for the dock, so the last section can scroll clear of it */
+.mobile-page {
+  padding-bottom: 52px;
+}
+
+/* Viewport-fixed, so a docked ball never jitters while the page scrolls */
+.mobile-ball-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mobile-ball-layer .portfolio-ball {
+  pointer-events: auto;
+}
+
+/* A thumb-sized grab area around the 36px ball */
+.mobile-ball-layer .portfolio-ball::before {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  content: "";
+}
+
+/* The floor: the dock's top edge is where the ball rests */
+.mobile-dock {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1rem env(safe-area-inset-bottom);
+  border-top: 1px solid var(--terminal-line-strong);
+  background: color-mix(in srgb, var(--terminal-ink) 94%, transparent);
+  backdrop-filter: blur(6px);
+  color: var(--terminal-muted);
+  font-family: var(--font-terminal);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.mobile-dock-path {
+  min-width: 6.5rem;
+  color: var(--terminal-green);
+  text-transform: none;
+}
+
+.mobile-dock-rail {
+  position: relative;
+  flex: 1 1 auto;
+  height: 1px;
+  border-top: 1px dashed var(--terminal-line-strong);
+}
+
+.mobile-dock-fill {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--terminal-green);
+  box-shadow: 0 0 6px var(--terminal-glow);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.mobile-dock-percent {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Contact: the court ---------- */
+
+.mobile-contact-section {
+  padding: 0 1rem 3rem;
+}
+
+/* The score, heading, and hoop share exactly one screen above the dock */
+.mobile-court-screen {
+  display: flex;
+  min-height: calc(100svh - 52px);
+  flex-direction: column;
+  padding-top: 5.25rem;
+}
+
+.mobile-contact-links {
+  margin-top: 2rem;
+  padding-top: 0.5rem;
+}
+
+.mobile-court {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 17rem;
+  margin-top: 1.25rem;
+}
+
+.mobile-court-side {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-self: flex-start;
+}
+
+.mobile-contact-section .mobile-contact-heading {
+  font-size: clamp(3.4rem, 17vw, 5rem);
+}
+
+.mobile-contact-section .mobile-contact-description {
+  margin-top: 1.1rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+/* Smaller hoop; the rim sits low enough to reach with a thumb flick */
+.mobile-court .contact-hoop {
+  --board-w: 0.7rem;
+  --board-h: 5.5rem;
+  --rim-w: 5.25rem;
+  --rim-h: 12rem;
+  --net-h: 3rem;
+
+  flex-shrink: 0;
+}
+
+.mobile-contact-section .scoreboard {
+  padding: 0.75rem 0.9rem 0.6rem;
+}
+
+.mobile-contact-section .scoreboard-digits {
+  font-size: 2.2rem;
+}
+
+.mobile-contact-section .scoreboard-team:nth-child(2) .scoreboard-digits {
+  font-size: 1.5rem;
+}
+
+.mobile-contact-section .scoreboard-label {
+  font-size: 0.65rem;
+}
+
+.mobile-contact-section .scoreboard-ticker {
+  padding: 0.45rem 0;
+  font-size: 0.85rem;
+}
+
+.mobile-contact-section .scoreboard-links > li {
+  grid-template-columns: 4.25rem minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+}
+
+.mobile-contact-section .scoreboard-links a,
+.mobile-contact-section .scoreboard-links .scoreboard-action {
+  font-size: 0.78rem;
+}
+
+/* The resume replaces the heading at true page proportions */
+.mobile-court-side .contact-resume {
+  height: auto;
+}
+
+.mobile-court-side .contact-resume-page {
+  width: 100%;
+  height: auto;
+}
+
+.mobile-court-side .contact-resume-bar {
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.78rem;
+}
+
+.mobile-court-side .contact-resume-unlocked {
+  font-size: 0.85rem;
+}
+
+/* The page scrolls under the navbar on phones, so give it a solid bar.
+   Matches App's desktop breakpoint; this file loads on desktop too. */
+@media (max-width: 1023.98px) {
+  .navbar-shell::before {
+    position: absolute;
+    inset: -0.75rem -0.75rem;
+    z-index: -1;
+    border-bottom: 1px solid var(--terminal-line);
+    background: color-mix(in srgb, var(--terminal-black) 92%, transparent);
+    backdrop-filter: blur(6px);
+    content: "";
+  }
+}
+
+/* The launch math needs a wide screen; on a phone it would cover the court */
+.mobile-ball-layer .launch-scratch-work,
+.mobile-ball-layer .launch-scratch-release {
+  display: none;
+}
+
+/* ---------- Projects: the desktop showcase, stacked ---------- */
+
+.mobile-projects {
+  padding: 6rem 1rem 3rem;
+}
+
+.mobile-projects .projects-showcase-heading {
+  position: static;
+  font-size: clamp(3.6rem, 19vw, 5.5rem);
+}
+
+.mobile-project-list {
+  display: grid;
+  gap: 2.75rem;
+  margin: 2.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mobile-project {
+  display: grid;
+  width: 100%;
+  gap: 0.85rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.mobile-project-screen {
+  display: block;
+  aspect-ratio: 16 / 10;
+  padding: 5px;
+  border: 1px solid var(--terminal-line-strong);
+  background: var(--terminal-ink);
+  transform-origin: 50% 100%;
+}
+
+.mobile-project-screen .project-media-frame {
+  display: block;
+}
+
+.mobile-project-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.mobile-project .project-exhibit-title {
+  font-size: 1.6rem;
+}
+
+.mobile-project:focus-visible {
+  outline: 1px dashed var(--terminal-green);
+  outline-offset: 6px;
+}
+
+.mobile-project:active .mobile-project-screen {
+  border-color: var(--terminal-green);
+}
+
+/* ---------- Skills: the desktop columns, stacked ---------- */
+
+.mobile-skills {
+  display: grid;
+  gap: 3.5rem;
+  padding: 4rem 1rem;
+}
+
+.mobile-skill-group .skill-column-title {
+  position: static;
+  display: block;
+  font-size: clamp(2.2rem, 11vw, 3.2rem);
+  text-align: left;
+}
+
+.mobile-skill-group .skill-roster {
+  position: static;
+  gap: 1.1rem;
+  justify-items: start;
+  margin-top: 1rem;
+}
+
+.mobile-skill-group .skill-roster-row {
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mobile-skill-group .skill-roster ul {
+  flex-wrap: wrap;
+  gap: 0.6rem 1.25rem;
+}
+
+.mobile-skill-group .skill-roster-row[data-tier="starting"] .skill-roster-name {
+  font-size: 1.05rem;
+}
+
+.mobile-skill-group .skill-roster-row[data-tier="rotation"] .skill-roster-name {
+  font-size: 0.85rem;
+}
+
+.mobile-skill-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.7rem;
+  margin-top: 1.5rem;
+}
+
+/* Sized by tier; the gaps between rows let a falling ball drop through */
+.mobile-skill-block {
+  position: relative;
+  display: grid;
+  width: 3.6rem;
+  height: 3.6rem;
+  place-items: center;
+}
+
+.mobile-skill-block svg {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+
+.mobile-skill-block[data-size="starting"] {
+  width: 4.6rem;
+  height: 4.6rem;
+}
+
+.mobile-skill-block[data-size="starting"] .skill-physics-block-icon svg {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+.mobile-skill-block[data-size="main"] {
+  width: 5.75rem;
+  height: 5.75rem;
+}
+
+.mobile-skill-block[data-size="main"] .skill-physics-block-icon svg {
+  width: 2.9rem;
+  height: 2.9rem;
+}
+
+.mobile-skill-block[data-size="main"] .skill-physics-block-icon {
+  margin-bottom: 0.9rem;
+}
+
+/* Alternate tilts so the blocks look dropped into place, as on desktop */
+.mobile-skill-block:nth-child(3n + 1) {
+  rotate: -3deg;
+}
+
+.mobile-skill-block:nth-child(3n + 2) {
+  rotate: 2deg;
+}
+
+/* ---------- Ball hits ---------- */
+
+.mobile-page .is-ball-hit.mobile-skill-block,
+.mobile-page .is-ball-hit.mobile-project-screen {
+  animation: mobile-ball-knock 0.55s ease-out;
+}
+
+.mobile-page .is-ball-hit.mobile-skill-block {
+  border-color: var(--ball-leather);
+}
+
+@keyframes mobile-ball-knock {
+  25% {
+    transform: rotate(-4deg) translateY(-4px);
+  }
+
+  55% {
+    transform: rotate(3deg);
+  }
+
+  80% {
+    transform: rotate(-1deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-page .is-ball-hit {
+    animation: none;
+  }
+}
+
+/* ---------- Finale: the last screen ---------- */
+
+.mobile-thanks {
+  position: relative;
+  height: calc(100svh - 52px);
+  min-height: 34rem;
+  border-top: 1px solid var(--terminal-line);
+}
+
+/* A shorter city shows more of its width, so the landmarks stay in frame */
+.mobile-thanks .thanks-city {
+  height: 6.75rem;
+}
+
+.mobile-thanks .thanks-stage {
+  top: 4.75rem;
+  padding: 0 1rem;
+}
+
+.mobile-thanks .thanks-credits {
+  width: 100%;
+}
+
+.mobile-thanks .thanks-credits-roll > p {
+  font-size: 1rem;
+}
+
+.mobile-thanks .thanks-arrival-city {
+  font-size: clamp(3.2rem, 17vw, 4.5rem);
+}
+
+.mobile-thanks .thanks-end {
+  gap: 0.9rem;
+}
+
+.mobile-thanks .thanks-title {
+  font-size: clamp(2.4rem, 12vw, 3.2rem);
+}
+
+.mobile-thanks .thanks-run {
+  width: 100%;
+  padding: 0.7rem 0.9rem 0.8rem;
+}

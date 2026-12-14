@@ -48,6 +48,7 @@ const ResumeReward: React.FC<ResumeRewardProps> = ({
       <a
         ref={pageRef}
         className="contact-resume-page"
+        data-collider-id="Contact-Resume"
         href={RESUME_URL}
         target="_blank"
         rel="noopener noreferrer"

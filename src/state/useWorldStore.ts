@@ -64,6 +64,7 @@ export const useWorldStore = create<WorldState>((set, get) => ({
         "experience-wolverine": { x: 0 },
         projects: { x: 0 },
         languages: { x: 0 },
+        systems: { x: 0 },
         tools: { x: 0 },
         frameworks: { x: 0 },
         contact: { x: 0 },

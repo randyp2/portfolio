@@ -22,7 +22,12 @@ const ExperiencePath: React.FC<ExperiencePathProps> = ({
         key={`${item.organization}-${item.role}`}
         id={index === 0 ? undefined : EXPERIENCE_SECTION_IDS[index]}
       >
-        <ExperienceStop item={item} level={index + 1} levelCount={items.length} />
+        <ExperienceStop
+          item={item}
+          level={index + 1}
+          levelCount={items.length}
+          isOnMobilePage
+        />
       </li>
     ))}
   </ol>
