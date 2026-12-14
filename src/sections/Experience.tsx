@@ -154,4 +154,5 @@ const Experience: React.FC<ExperienceProps> = ({
   );
 };
 
-export default Experience;
+// Memoized: the world re-renders when skill blocks spawn, and sections need not
+export default React.memo(Experience);

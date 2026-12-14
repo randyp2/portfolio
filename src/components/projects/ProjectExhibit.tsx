@@ -114,4 +114,6 @@ const ProjectExhibit: React.FC<ProjectExhibitProps> = ({
   );
 };
 
-export default ProjectExhibit;
+// Memoized: the showcase re-renders as it fades, and each screen's shared
+// layout element would otherwise be re-measured by framer-motion every time
+export default React.memo(ProjectExhibit);

@@ -40,9 +40,20 @@ const fitPhysicsToPage = (physics: SimplePhysics, width: number): void => {
   physics.worldWidth = halfWidth - ENGINE_RIGHT_WALL_OFFSET;
 };
 
+/** Where the page is scrolled and how tall the screen is, as of the last scroll or resize. */
+interface ViewportState {
+  scrollY: number;
+  height: number;
+}
+
+const readViewport = (): ViewportState => ({
+  scrollY: window.scrollY,
+  height: window.innerHeight,
+});
+
 /** The floor in page coordinates: the top edge of the dock, wherever the page is scrolled. */
-const getFloorY = (): number =>
-  window.scrollY + window.innerHeight - MOBILE_DOCK_HEIGHT_PX;
+const getFloorY = ({ scrollY, height }: ViewportState): number =>
+  scrollY + height - MOBILE_DOCK_HEIGHT_PX;
 
 /** Rects whose tops are this close sit on the same rendered line. */
 const LINE_TOLERANCE_PX = 4;
@@ -106,6 +117,12 @@ const MobileBall: React.FC = () => {
   const ignoredRef = useRef<ReadonlySet<string>>(new Set());
   const isDockedRef = useRef(true);
   const lostSinceRef = useRef<number | null>(null);
+  /**
+   * Cached from scroll and resize events. Reading `window.scrollY` in the
+   * frame loop, right after the last frame's style writes, forces a full
+   * layout every frame; scroll events land before each frame's callbacks.
+   */
+  const viewportRef = useRef<ViewportState>(readViewport());
   const hitRef = useRef<((colliderId: string) => void) | undefined>(undefined);
   /** Sensors the ball overlapped last frame, so each pass reports one hit. */
   const touchedSensorsRef = useRef<ReadonlySet<string>>(new Set());
@@ -160,7 +177,7 @@ const MobileBall: React.FC = () => {
       lostSinceRef.current = null;
       const halfWidth = physics.viewportCenterX;
       const clampedX = Math.min(Math.max(x, -halfWidth + BALL_RADIUS), halfWidth - BALL_RADIUS);
-      physics.setPosition(clampedX, getFloorY() - BALL_RADIUS);
+      physics.setPosition(clampedX, getFloorY(viewportRef.current) - BALL_RADIUS);
       syncColliders();
     },
     [physics, syncColliders],
@@ -172,7 +189,7 @@ const MobileBall: React.FC = () => {
     const { x, y } = physics.body;
     ball.style.setProperty(
       "transform",
-      `translate3d(${x + physics.viewportCenterX - BALL_RADIUS}px, ${y - window.scrollY - BALL_RADIUS}px, 0)`,
+      `translate3d(${x + physics.viewportCenterX - BALL_RADIUS}px, ${y - viewportRef.current.scrollY - BALL_RADIUS}px, 0)`,
     );
     applyBallSpin(ball, x, BALL_RADIUS);
   }, [physics]);
@@ -182,11 +199,25 @@ const MobileBall: React.FC = () => {
     dock(SPAWN_LEFT_PX - physics.viewportCenterX);
     placeBall();
 
-    const interval = window.setInterval(measure, COLLIDER_REMEASURE_MS);
-    window.addEventListener("resize", measure);
+    const updateViewport = () => {
+      viewportRef.current = readViewport();
+    };
+    const handleResize = () => {
+      updateViewport();
+      measure();
+    };
+    // A docked ball has no colliders, so only a ball in flight needs fresh rects
+    const remeasureInFlight = () => {
+      if (!isDockedRef.current) measure();
+    };
+
+    const interval = window.setInterval(remeasureInFlight, COLLIDER_REMEASURE_MS);
+    window.addEventListener("scroll", updateViewport, { passive: true });
+    window.addEventListener("resize", handleResize);
     return () => {
       window.clearInterval(interval);
-      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", updateViewport);
+      window.removeEventListener("resize", handleResize);
     };
   }, [dock, measure, physics, placeBall]);
 
@@ -258,7 +289,8 @@ const MobileBall: React.FC = () => {
     const tick = (now: number) => {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
-      const floorY = getFloorY();
+      const viewport = viewportRef.current;
+      const floorY = getFloorY(viewport);
       physics.worldHeight = floorY;
 
       if (isDockedRef.current) {
@@ -273,7 +305,7 @@ const MobileBall: React.FC = () => {
 
         const { y, vx, vy } = physics.body;
         const isOutOfView =
-          y + BALL_RADIUS < window.scrollY || y - BALL_RADIUS > floorY;
+          y + BALL_RADIUS < viewport.scrollY || y - BALL_RADIUS > floorY;
         if (physics.ballSleeping) {
           dock(physics.body.x);
         } else if (isOutOfView && Math.hypot(vx, vy) < LOST_SPEED) {
@@ -329,6 +361,7 @@ const MobileBall: React.FC = () => {
         aimStore={aimStore}
         onLaunch={handleLaunch}
         ballRef={ballRef}
+        showScratchWork={false}
       />
     </div>
   );

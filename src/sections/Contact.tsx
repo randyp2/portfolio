@@ -193,4 +193,5 @@ const Contact: React.FC<ContactProps> = ({
   );
 };
 
-export default Contact;
+// Memoized: the world re-renders when skill blocks spawn, and sections need not
+export default React.memo(Contact);

@@ -10,7 +10,7 @@ interface SkillRosterProps {
  * A skill group as a basketball roster: the starters, then the rotation.
  * Shared by the desktop columns and the phone page.
  */
-export const SkillRoster: React.FC<SkillRosterProps> = ({ title, skills }) => {
+export const SkillRoster: React.FC<SkillRosterProps> = React.memo(({ title, skills }) => {
   const { starting, rotation } = getSkillRoster(skills);
 
   return (
@@ -45,7 +45,7 @@ export const SkillRoster: React.FC<SkillRosterProps> = ({ title, skills }) => {
       )}
     </div>
   );
-};
+});
 
 /** What sits inside a skill block: its icon, plus a MAIN tag on the main skill. */
 export const SkillBlockFace: React.FC<{ id: string }> = ({ id }) => (

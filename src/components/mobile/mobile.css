@@ -39,7 +39,6 @@
   padding: 0 1rem env(safe-area-inset-bottom);
   border-top: 1px solid var(--terminal-line-strong);
   background: color-mix(in srgb, var(--terminal-ink) 94%, transparent);
-  backdrop-filter: blur(6px);
   color: var(--terminal-muted);
   font-family: var(--font-terminal);
   font-size: 10px;
@@ -195,15 +194,8 @@
     z-index: -1;
     border-bottom: 1px solid var(--terminal-line);
     background: color-mix(in srgb, var(--terminal-black) 92%, transparent);
-    backdrop-filter: blur(6px);
     content: "";
   }
-}
-
-/* The launch math needs a wide screen; on a phone it would cover the court */
-.mobile-ball-layer .launch-scratch-work,
-.mobile-ball-layer .launch-scratch-release {
-  display: none;
 }
 
 /* ---------- Projects: the desktop showcase, stacked ---------- */

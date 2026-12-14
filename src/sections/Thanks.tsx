@@ -48,4 +48,5 @@ const Thanks: React.FC<ThanksProps> = ({ centerX, viewportWidth }) => {
   );
 };
 
-export default Thanks;
+// Memoized: the world re-renders when skill blocks spawn, and sections need not
+export default React.memo(Thanks);

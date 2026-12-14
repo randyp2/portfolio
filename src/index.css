@@ -670,7 +670,6 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  transform: rotate(var(--ball-spin, 0deg));
 }
 
 .portfolio-ball-leather {
@@ -3426,7 +3425,6 @@ a:focus-visible {
     0 10px 22px rgba(0, 0, 0, 0.36),
     inset 0 1px 0 color-mix(in srgb, var(--terminal-green-bright) 18%, transparent),
     inset 0 0 0 1px rgba(0, 0, 0, 0.36);
-  backdrop-filter: blur(8px);
   transition:
     border-color 160ms ease,
     box-shadow 160ms ease;

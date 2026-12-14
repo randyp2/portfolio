@@ -1,4 +1,4 @@
-import { useRef, type RefObject } from "react";
+import { memo, useRef, type RefObject } from "react";
 import { motion } from "framer-motion";
 import AboutInfoSwitcher from "../components/AboutInfoSwitcher";
 import AboutPanelContent from "../components/AboutPanelContent";
@@ -146,4 +146,5 @@ const About: React.FC<AboutProps> = ({
   );
 };
 
-export default About;
+// Memoized: the world re-renders when skill blocks spawn, and sections need not
+export default memo(About);

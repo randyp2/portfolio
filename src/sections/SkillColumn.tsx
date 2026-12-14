@@ -148,4 +148,5 @@ const SkillColumn: React.FC<SkillColumnProps> = ({
   );
 };
 
-export default SkillColumn;
+// Memoized: the world re-renders when skill blocks spawn, and sections need not
+export default React.memo(SkillColumn);

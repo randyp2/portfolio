@@ -1,4 +1,5 @@
 import {
+  memo,
   useCallback,
   useEffect,
   useRef,
@@ -70,4 +71,5 @@ const Intro: React.FC<IntroProps> = ({
   );
 };
 
-export default Intro;
+// Memoized: the world re-renders when skill blocks spawn, and sections need not
+export default memo(Intro);

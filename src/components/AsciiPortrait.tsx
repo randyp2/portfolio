@@ -167,6 +167,9 @@ const AsciiPortrait: React.FC<AsciiPortraitProps> = ({
     let artTop = 0;
     let characterWidth = 1;
     let lineHeight = 1;
+    // Cached with the other metrics: reading client sizes per frame forces a layout
+    let portraitWidthPx = 0;
+    let portraitHeightPx = 0;
     let lastBasePortrait = "";
     let lastObstacleKey = "";
 
@@ -182,6 +185,8 @@ const AsciiPortrait: React.FC<AsciiPortraitProps> = ({
 
       artOffsetX = portraitRect.left - sectionRect.left;
       artTop = portraitRect.top;
+      portraitWidthPx = portraitElement.clientWidth;
+      portraitHeightPx = portraitElement.clientHeight;
       characterWidth =
         portraitWidth > 0
           ? portraitRect.width / portraitWidth
@@ -213,9 +218,9 @@ const AsciiPortrait: React.FC<AsciiPortraitProps> = ({
       const reactionRadius = BALL_RADIUS + REACTION_PADDING_PX;
       const intersectsPortrait =
         ballX >= -reactionRadius &&
-        ballX <= portraitElement.clientWidth + reactionRadius &&
+        ballX <= portraitWidthPx + reactionRadius &&
         ballY >= -reactionRadius &&
-        ballY <= portraitElement.clientHeight + reactionRadius;
+        ballY <= portraitHeightPx + reactionRadius;
 
       if (!intersectsPortrait) {
         return { obstacleKey: "none", portrait: basePortrait };

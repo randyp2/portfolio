@@ -15,6 +15,10 @@ const DOCK_SECTIONS: readonly { id: string; path: string }[] = [
 /** A section is current once its top passes this fraction of the screen height. */
 const SECTION_ENTRY_FRACTION = 0.5;
 
+const setTextIfChanged = (element: HTMLElement | null, text: string): void => {
+  if (element && element.textContent !== text) element.textContent = text;
+};
+
 /**
  * The phone version of the desktop footer: a fixed bar whose top edge is the
  * floor the ball rests on, with the current section's path and how far down
@@ -38,11 +42,11 @@ const MobileDock: React.FC = () => {
         return top !== undefined && top <= entryY ? section : found;
       }, DOCK_SECTIONS[0]);
 
-      if (pathRef.current) pathRef.current.textContent = current.path;
+      // Text writes invalidate layout, so only write what changed
+      const percent = `${String(Math.round(progress * 100)).padStart(3, "0")}%`;
+      setTextIfChanged(pathRef.current, current.path);
+      setTextIfChanged(percentRef.current, percent);
       fillRef.current?.style.setProperty("transform", `scaleX(${progress})`);
-      if (percentRef.current) {
-        percentRef.current.textContent = `${String(Math.round(progress * 100)).padStart(3, "0")}%`;
-      }
     };
     const schedule = () => {
       frame ||= requestAnimationFrame(update);
