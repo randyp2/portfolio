@@ -6,7 +6,7 @@ import { RESUME_URL } from "../lib/resume";
 export const ABOUT_IDENTITY = {
   name: "Randy Pahang II",
   education: "Computer Science Student @ UNLV",
-  role: "SWE Full-Stack Developer • Retired Minecraft Veteran",
+  role: "C++ Software Engineer • Retired Minecraft Veteran",
 } as const;
 
 /**
@@ -14,8 +14,12 @@ export const ABOUT_IDENTITY = {
  */
 export const ABOUT_PARAGRAPHS = [
   "I've been programming since my sophomore year of high school, when I discovered I could create whatever I imagined. I fell in love with building, despite the bugs, broken projects, and frustration along the way.",
-  "Now I continue to create, learn, and build. Away from the keyboard, I rock climb and play basketball. I'm also willing to 1v1 any CS major or software engineer on the basketball court. Connect with me. I'll take your ankles.",
+  "Away from the keyboard, I rock climb and play basketball. I'm also willing to 1v1 any CS major or software engineer on the basketball court. Connect with me. I'll take your ankles.",
 ] as const;
+
+/** What Randy is doing right now; shown under the biography. */
+export const ABOUT_CURRENTLY =
+  "Currently a Systems Software Engineering Intern at JT4 (Amentum), building a real-time C++ telemetry simulator. Next up: C++ Software Engineer at Wolverine Trading, Summer 2027.";
 
 export const ABOUT_PANEL_OPTIONS = [
   { id: "now", label: "About" },

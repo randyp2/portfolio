@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  ABOUT_CURRENTLY,
   ABOUT_IDENTITY,
   ABOUT_PARAGRAPHS,
 } from "../content/about";
@@ -49,6 +50,7 @@ const AboutMeContent: React.FC<AboutMeContentProps> = ({
               <p className="text-[var(--terminal-muted)]">
                 {ABOUT_PARAGRAPHS[1]}
               </p>
+              <p className="text-[var(--terminal-green)]">{ABOUT_CURRENTLY}</p>
             </div>
           </>
         )}

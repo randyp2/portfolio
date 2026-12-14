@@ -1711,18 +1711,6 @@ a:focus-visible {
   animation-delay: 2.1s;
 }
 
-.gravity-chamber-tagline {
-  position: absolute;
-  right: clamp(2.25rem, 4.5vw, 4.5rem);
-  bottom: 0;
-  margin: 0;
-  color: var(--terminal-muted);
-  font-size: clamp(0.65rem, 0.8vw, 0.78rem);
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
 .about-info-switcher {
   display: inline-grid;
   grid-template-columns: repeat(3, auto);

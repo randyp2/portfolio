@@ -137,10 +137,6 @@ const About: React.FC<AboutProps> = ({
             />
           </div>
         </div>
-
-        <p className="gravity-chamber-tagline">
-          Built to orbit, not to stall.
-        </p>
       </div>
     </motion.section>
   );

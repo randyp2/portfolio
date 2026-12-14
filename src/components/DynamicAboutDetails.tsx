@@ -10,6 +10,7 @@ import {
 } from "react";
 import { BALL_RADIUS, type BallCoordinates } from "../typesConstants";
 import {
+  ABOUT_CURRENTLY,
   ABOUT_IDENTITY,
   ABOUT_PARAGRAPHS,
 } from "../content/about";
@@ -29,6 +30,8 @@ const PRIMARY_BIOGRAPHY_CLASS_NAME =
   "about-details-body text-base leading-relaxed text-[var(--terminal-text)] md:text-lg";
 const SECONDARY_BIOGRAPHY_CLASS_NAME =
   "about-details-body text-base leading-relaxed text-[var(--terminal-muted)] md:text-lg";
+const CURRENTLY_CLASS_NAME =
+  "about-details-body text-base leading-relaxed text-[var(--terminal-green)] md:text-lg";
 
 /**
  * Describes one styled text block in a dynamic Pretext flow.
@@ -70,6 +73,12 @@ const ABOUT_TEXT_BLOCKS: readonly DynamicTextBlock[] = [
     className: SECONDARY_BIOGRAPHY_CLASS_NAME,
     gapBefore: 20,
     text: ABOUT_PARAGRAPHS[1],
+  },
+  {
+    id: "currently",
+    className: CURRENTLY_CLASS_NAME,
+    gapBefore: 20,
+    text: ABOUT_CURRENTLY,
   },
 ] as const;
 
@@ -502,6 +511,7 @@ const DynamicAboutDetails: React.FC<DynamicAboutDetailsProps> = ({
             <p>{ABOUT_IDENTITY.role}</p>
             <p>{ABOUT_PARAGRAPHS[0]}</p>
             <p>{ABOUT_PARAGRAPHS[1]}</p>
+            <p>{ABOUT_CURRENTLY}</p>
           </>
         )}
       </div>
