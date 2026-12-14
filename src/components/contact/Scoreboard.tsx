@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { ABOUT_LINKS } from "../../content/about";
-import { CONTACT_EMAIL } from "../../content/contact";
+import { CONTACT_EMAIL, CONTACT_FORM_KEY } from "../../content/contact";
 import { useCopyEmail } from "../../hooks/useCopyEmail";
 import { RESUME_URL } from "../../lib/resume";
+import ContactMessage from "./ContactMessage";
 
 const RESUME_FILE_NAME = "Randy-Pahang-II-Resume.pdf";
 const SHOT_CLOCK_SECONDS = 24;
@@ -49,15 +50,21 @@ export const ScoreboardLinks: React.FC = () => {
     <ul className="scoreboard-links">
       <li>
         <span className="scoreboard-label">Email</span>
-        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-        <button
-          type="button"
-          className="scoreboard-action"
-          onClick={() => void copyEmail()}
-          aria-label={copied ? "Email copied" : "Copy email address"}
-        >
-          {copied ? "[copied]" : "[copy]"}
-        </button>
+        {CONTACT_FORM_KEY ? (
+          <ContactMessage accessKey={CONTACT_FORM_KEY} />
+        ) : (
+          <>
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+            <button
+              type="button"
+              className="scoreboard-action"
+              onClick={() => void copyEmail()}
+              aria-label={copied ? "Email copied" : "Copy email address"}
+            >
+              {copied ? "[copied]" : "[copy]"}
+            </button>
+          </>
+        )}
       </li>
       {SOCIAL_LINKS.map((link) => (
         <li key={link.label}>

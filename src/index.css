@@ -177,7 +177,7 @@
   }
 }
 
-/* Left side: the heading, swapped for the resume after the first basket */
+/* Left side: the heading, swapped for the contact form after the first basket */
 .contact-side {
   position: absolute;
   top: clamp(5rem, 11vh, 7rem);
@@ -187,7 +187,7 @@
   align-items: center;
 }
 
-/* The resume sits further left so the ball, back at center, clears it */
+/* Leave room for the ball when it returns to the center of the court */
 .contact-section[data-unlocked="true"] .contact-side {
   left: clamp(2rem, 5vw, 6rem);
 }

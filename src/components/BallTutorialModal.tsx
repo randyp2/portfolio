@@ -115,7 +115,7 @@ const BallTutorialModal: React.FC<BallTutorialModalProps> = ({
             </h2>
             <p id="ball-tutorial-description">
               {isMobile
-                ? "The ball rides the bottom of your screen. Drag back from it and let go to shoot, and sink one at the end to unlock my resume. Swipe anywhere else to scroll."
+                ? "The ball rides the bottom of your screen. Drag back from it and let go to shoot. Sink a shot at the end to open the contact form. Swipe anywhere else to scroll."
                 : "Pull away from where you want to go. The vector previews your direction, then releasing launches the ball."}
             </p>
           </div>
