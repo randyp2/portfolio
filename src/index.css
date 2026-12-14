@@ -619,6 +619,51 @@
   z-index: 30;
 }
 
+/* Points to the ball while the camera has been panned away from it */
+.ball-return {
+  position: absolute;
+  bottom: calc(80px + 1rem); /* WORLD_FLOOR_OFFSET, so it sits on the floor line */
+  z-index: 31;
+  display: none;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--ball-leather);
+  background: color-mix(in srgb, var(--terminal-ink) 88%, transparent);
+  color: var(--ball-leather);
+  font-family: var(--font-terminal);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--ball-leather) 25%, transparent);
+}
+
+.ball-return:hover,
+.ball-return:focus-visible {
+  background: color-mix(in srgb, var(--ball-leather) 16%, var(--terminal-ink));
+}
+
+.ball-return[data-side="left"] {
+  left: 1.25rem;
+  display: flex;
+}
+
+.ball-return[data-side="right"] {
+  right: 1.25rem;
+  display: flex;
+  flex-direction: row-reverse;
+}
+
+.ball-return[data-side="left"] .ball-return-arrow::before {
+  content: "◂";
+}
+
+.ball-return[data-side="right"] .ball-return-arrow::before {
+  content: "▸";
+}
+
 .portfolio-ball-skin {
   position: absolute;
   inset: 0;
@@ -3374,7 +3419,6 @@ a:focus-visible {
 }
 
 .skill-physics-block {
-  overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--terminal-green) 42%, transparent);
   border-radius: 1rem;
   background: color-mix(in srgb, var(--terminal-surface) 96%, transparent);
@@ -3394,6 +3438,37 @@ a:focus-visible {
     0 12px 26px rgba(0, 0, 0, 0.42),
     inset 0 1px 0 color-mix(in srgb, var(--terminal-green-bright) 24%, transparent),
     inset 0 0 0 1px rgba(0, 0, 0, 0.44);
+}
+
+/* The hovered block rises above its neighbors so its name tag is never covered */
+.skill-physics-block:hover {
+  z-index: 2;
+}
+
+.skill-block-label {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--terminal-line-strong);
+  background: var(--terminal-ink);
+  color: var(--terminal-green-bright);
+  font-family: var(--font-terminal);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 140ms ease,
+    transform 140ms ease;
+}
+
+.skill-physics-block:hover .skill-block-label {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 .skill-physics-block-icon {
@@ -3456,7 +3531,7 @@ a:focus-visible {
   transform: translateX(-50%);
 }
 
-/* The roster: starters with where they were used, then the rotation */
+/* The roster: starters, then the rotation */
 .skill-roster {
   position: absolute;
   top: clamp(12rem, 23vh, 14rem);
@@ -3489,12 +3564,6 @@ a:focus-visible {
   list-style: none;
 }
 
-.skill-roster li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
 .skill-roster-name {
   display: inline-flex;
   align-items: center;
@@ -3514,13 +3583,6 @@ a:focus-visible {
   font-size: clamp(0.8rem, 0.95vw, 1rem);
 }
 
-.skill-roster-used {
-  color: var(--terminal-muted);
-  font-family: var(--font-terminal);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
 
 .experience-section {
   position: absolute;

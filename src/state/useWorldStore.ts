@@ -8,13 +8,9 @@ export interface ColliderHit {
     sequence: number;
 }
 
-/**
- * Camera pan requested by UI outside the world, such as the footer rail.
- * `isHeld` keeps the camera from handing back to the ball until released.
- */
+/** Camera pan requested by UI outside the world, such as the footer rail. */
 export interface PanRequest {
     x: number;
-    isHeld: boolean;
 }
 
 interface WorldState {
@@ -38,7 +34,7 @@ interface WorldState {
     setLightboxOpen: (isOpen: boolean) => void;
     setBallPull: (offset: BallCoordinates | null) => void;
     recordColliderHit: (title: string) => void;
-    requestPan: (x: number, isHeld: boolean) => void;
+    requestPan: (x: number) => void;
     reset: () => void;
     jumpTo: (section: SectionId) => void;
 }
@@ -84,7 +80,7 @@ export const useWorldStore = create<WorldState>((set, get) => ({
         if (currentLaunch?.offset.x === offset.x && currentLaunch.offset.y === offset.y) return;
         set({ ballLaunch: calculateBallLaunch(offset) });
     },
-    requestPan: (x: number, isHeld: boolean) => set({ panRequest: { x, isHeld } }),
+    requestPan: (x) => set({ panRequest: { x } }),
     recordColliderHit: (title: string) => set((state) => ({
         lastColliderHit: {
             title,

@@ -7,8 +7,8 @@ interface SkillRosterProps {
 }
 
 /**
- * A skill group as a basketball roster: starters with where each was used,
- * then the rotation. Shared by the desktop columns and the phone page.
+ * A skill group as a basketball roster: the starters, then the rotation.
+ * Shared by the desktop columns and the phone page.
  */
 export const SkillRoster: React.FC<SkillRosterProps> = ({ title, skills }) => {
   const { starting, rotation } = getSkillRoster(skills);
@@ -26,7 +26,6 @@ export const SkillRoster: React.FC<SkillRosterProps> = ({ title, skills }) => {
                   {skill.name}
                   {skill.isMain && <span className="skill-main-tag">Main</span>}
                 </span>
-                {skill.usedIn && <span className="skill-roster-used">{skill.usedIn}</span>}
               </li>
             );
           })}

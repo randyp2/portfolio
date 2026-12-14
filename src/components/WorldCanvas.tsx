@@ -44,12 +44,12 @@ import { SKILL_GROUPS } from "@/content/skills";
 
 /**
  * follow: the camera tracks the ball (default).
- * pan: the camera tracks wheel/keyboard input while the ball keeps simulating.
+ * pan: the camera stays where wheel/keyboard/rail input left it while the
+ * ball keeps simulating wherever it is. Launching the ball, a navbar jump, or
+ * the "ball" button switches back to follow.
  */
 type CameraMode = "follow" | "pan";
 
-/** Idle time after the last pan input before the camera hands back to the ball. */
-const PAN_SETTLE_MS = 700;
 /** The ball counts as on screen if its center is at least this far inside an edge. */
 const BALL_IN_VIEW_MARGIN_PX = 80;
 
@@ -86,10 +86,9 @@ const WorldCanvas: React.FC = () => {
   const cameraXRef = useRef<number>(0);
   const cameraModeRef = useRef<CameraMode>("follow");
   const panTargetXRef = useRef<number>(0);
-  const lastPanAtRef = useRef<number>(0);
   const maxCameraXRef = useRef<number>(0);
-  // True while a pan source (rail drag) is held; blocks the hand-back to the ball
-  const isPanHeldRef = useRef<boolean>(false);
+  /** Shown at the screen edge nearest the ball while the camera has left it. */
+  const ballReturnRef = useRef<HTMLButtonElement>(null);
   const lastStoreUpdateRef = useRef<number>(0);
   // Colliders in physics coordinates, kept so a rebuilt engine can be re-seeded
   const collidersRef = useRef<Map<string, ColliderRect>>(new Map());
@@ -219,23 +218,6 @@ const WorldCanvas: React.FC = () => {
         liveBallPositionRef.current.x = pos.x;
         liveBallPositionRef.current.y = pos.y;
 
-        // Pan settled: hand the camera back to the ball. If the ball is off
-        // screen, drop it in from the top where the viewer stopped instead of
-        // dragging the camera all the way back to it.
-        if (
-          cameraModeRef.current === "pan" &&
-          !isPanHeldRef.current &&
-          now - lastPanAtRef.current > PAN_SETTLE_MS
-        ) {
-          const isBallInView =
-            Math.abs(pos.x - cameraXRef.current) <
-            viewportCenterX - BALL_IN_VIEW_MARGIN_PX;
-          if (!isBallInView) {
-            physicsRef.current.setPosition(cameraXRef.current, BALL_RADIUS);
-          }
-          cameraModeRef.current = "follow";
-        }
-
         const isPanning = cameraModeRef.current === "pan";
         const targetCameraX: number = isPanning ? panTargetXRef.current : pos.x;
 
@@ -250,6 +232,15 @@ const WorldCanvas: React.FC = () => {
 
         // Store in ref for direct DOM manipulation
         cameraXRef.current = clampedCameraX;
+
+        const ballReturn = ballReturnRef.current;
+        if (ballReturn) {
+          const ballOffsetX = pos.x - clampedCameraX;
+          const isBallInView =
+            Math.abs(ballOffsetX) < viewportCenterX - BALL_IN_VIEW_MARGIN_PX;
+          const side = isPanning && !isBallInView ? (ballOffsetX < 0 ? "left" : "right") : "";
+          if (ballReturn.dataset.side !== side) ballReturn.dataset.side = side;
+        }
 
         // Direct DOM manipulation - bypasses React re-renders for smooth animation
         // Using translate3d forces GPU compositing for smoother rendering
@@ -329,7 +320,6 @@ const WorldCanvas: React.FC = () => {
       0,
       Math.min(targetX, maxCameraXRef.current),
     );
-    lastPanAtRef.current = performance.now();
   }, []);
 
   /**
@@ -341,7 +331,6 @@ const WorldCanvas: React.FC = () => {
     () =>
       useWorldStore.subscribe((state, previous) => {
         if (state.panRequest && state.panRequest !== previous.panRequest) {
-          isPanHeldRef.current = state.panRequest.isHeld;
           panCameraTo(state.panRequest.x);
         }
 
@@ -409,7 +398,6 @@ const WorldCanvas: React.FC = () => {
    */
   const handleLaunch = useCallback((vx: number, vy: number) => {
     cameraModeRef.current = "follow";
-    isPanHeldRef.current = false;
     physicsRef.current?.setVelocity(vx, vy);
     if (vx !== 0 || vy !== 0) recordShot();
   }, []);
@@ -427,6 +415,11 @@ const WorldCanvas: React.FC = () => {
   );
 
   useWorldPan(handlePan);
+
+  /** The camera glides back to the ball and follows it again. */
+  const returnToBall = useCallback(() => {
+    cameraModeRef.current = "follow";
+  }, []);
 
   // Callback to force re-render when blocks spawn
   const handleSpawn = useCallback(() => {
@@ -526,6 +519,17 @@ const WorldCanvas: React.FC = () => {
         onLaunch={handleLaunch}
         ballRef={ballRef}
       />
+
+      <button
+        ref={ballReturnRef}
+        type="button"
+        className="ball-return"
+        data-side=""
+        onClick={returnToBall}
+      >
+        <span className="ball-return-arrow" aria-hidden="true" />
+        Ball
+      </button>
     </div>
   );
 };

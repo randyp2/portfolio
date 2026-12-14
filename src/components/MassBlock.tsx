@@ -1,6 +1,6 @@
 import React from "react";
 import type { PhysicsEntity } from "../physics/SimplePhysics";
-import { getSkillBlockSize } from "../content/skills";
+import { getSkillBlockSize, SKILLS } from "../content/skills";
 import { SkillBlockFace } from "./SkillRoster";
 
 interface MassBlockProps {
@@ -23,6 +23,11 @@ const MassBlock: React.FC<MassBlockProps> = ({ entity, blockRef }) => {
       }}
     >
       <SkillBlockFace id={skillId} />
+      {/* Hover-only: icons like a gauge or a chip need their name */}
+      <span className="skill-block-label" aria-hidden="true">
+        {"// "}
+        {SKILLS[skillId]?.name ?? skillId}
+      </span>
     </div>
   );
 };

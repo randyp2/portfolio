@@ -45,7 +45,7 @@ const getSectionAt = (sections: WorldSections, x: number): SectionId =>
  * marks the ball; they separate while the viewer pans.
  *
  * The rail is a scrubber: click to glide the camera there, drag to scrub.
- * Holding keeps the ball from dropping in until release. Ticks jump the ball.
+ * The camera stays where it is left; ticks jump the ball.
  *
  * Positions are written to the DOM from a store subscription rather than
  * rendered, so the 20Hz camera updates never re-render React.
@@ -63,7 +63,6 @@ const WorldProgress: React.FC = () => {
   const ballRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<HTMLSpanElement>(null);
   const percentRef = useRef<HTMLSpanElement>(null);
-  const lastScrubProgressRef = useRef<number>(0);
 
   useEffect(() => {
     const apply = (
@@ -110,8 +109,7 @@ const WorldProgress: React.FC = () => {
   };
 
   const scrubTo = (clientX: number): void => {
-    lastScrubProgressRef.current = getRailProgress(clientX);
-    requestPan(lastScrubProgressRef.current * maxX, true);
+    requestPan(getRailProgress(clientX) * maxX);
   };
 
   /** Moves the hover marker and labels it with the section under the pointer. */
@@ -140,18 +138,16 @@ const WorldProgress: React.FC = () => {
 
   /**
    * Ends a scrub. Runs on lostpointercapture, which fires after pointerup and
-   * also when the browser drops capture on its own (window blur, gestures),
-   * so the camera is never left held.
+   * also when the browser drops capture on its own (window blur, gestures).
    */
   const endScrub = () => {
     railRef.current?.removeAttribute("data-scrubbing");
-    requestPan(lastScrubProgressRef.current * maxX, false);
   };
 
   // Arrow keys already pan through the global handler; add the slider jumps
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Home") requestPan(0, false);
-    if (event.key === "End") requestPan(maxX, false);
+    if (event.key === "Home") requestPan(0);
+    if (event.key === "End") requestPan(maxX);
   };
 
   return (

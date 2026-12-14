@@ -1,6 +1,13 @@
 import type React from "react";
 import { FaDatabase, FaJava } from "react-icons/fa";
-import { Binary, FlaskConical, Gauge, GitFork, Network, Timer } from "lucide-react";
+import {
+  PiBinaryFill,
+  PiCpuFill,
+  PiFlaskFill,
+  PiGaugeFill,
+  PiTimerFill,
+  PiTreeStructureFill,
+} from "react-icons/pi";
 import {
   SiAmazonwebservices,
   SiC,
@@ -29,14 +36,9 @@ export interface Skill {
   tier: SkillTier;
   /** The one skill above all others; gets the largest block and a MAIN tag. */
   isMain?: boolean;
-  /** Where a starter was used, as named on the resume. */
-  usedIn?: string;
   /** Sized 40px; CSS may resize the svg. */
   icon: React.ReactNode;
 }
-
-/** Glyph color for concepts that have no brand logo. */
-const CONCEPT_COLOR = "var(--terminal-green-bright)";
 
 /** Every skill, keyed by id. Mirrors the resume's Technical Skills section. */
 export const SKILLS: Readonly<Record<string, Skill>> = {
@@ -44,25 +46,21 @@ export const SKILLS: Readonly<Record<string, Skill>> = {
     name: "C++17/20/23",
     tier: "starting",
     isMain: true,
-    usedIn: "JT4 · Chess Engine",
     icon: <SiCplusplus size={40} color="#00599C" />,
   },
   python: {
     name: "Python",
     tier: "starting",
-    usedIn: "JT4 · HotelGuard",
     icon: <SiPython size={40} color="#3776AB" />,
   },
   go: {
     name: "Go",
     tier: "starting",
-    usedIn: "TrafficControl",
     icon: <SiGo size={40} color="#00ADD8" />,
   },
   java: {
     name: "Java",
     tier: "starting",
-    usedIn: "STARS · PortRN",
     icon: <FaJava size={40} color="#ED8B00" />,
   },
   c: { name: "C", tier: "rotation", icon: <SiC size={40} color="#A8B9CC" /> },
@@ -71,41 +69,35 @@ export const SKILLS: Readonly<Record<string, Skill>> = {
   multithreading: {
     name: "Multithreading",
     tier: "starting",
-    usedIn: "JT4 · TrafficControl",
-    icon: <GitFork size={40} color={CONCEPT_COLOR} />,
+    icon: <PiCpuFill size={40} color="#FF5C8A" />,
   },
   tcpudp: {
     name: "TCP/UDP",
     tier: "starting",
-    usedIn: "TrafficControl",
-    icon: <Network size={40} color={CONCEPT_COLOR} />,
+    icon: <PiTreeStructureFill size={40} color="#2EC4B6" />,
   },
   linux: {
     name: "Linux",
     tier: "starting",
-    usedIn: "JT4 · TrafficControl",
     icon: <SiLinux size={40} color="#FCC624" />,
   },
   realtime: {
     name: "Real-Time Systems",
     tier: "starting",
-    usedIn: "JT4",
-    icon: <Timer size={40} color={CONCEPT_COLOR} />,
+    icon: <PiTimerFill size={40} color="#E8505B" />,
   },
-  bits: { name: "Bit Manipulation", tier: "rotation", icon: <Binary size={40} color={CONCEPT_COLOR} /> },
-  profiling: { name: "Profiling", tier: "rotation", icon: <Gauge size={40} color={CONCEPT_COLOR} /> },
+  bits: { name: "Bit Manipulation", tier: "rotation", icon: <PiBinaryFill size={40} color="#7BD88F" /> },
+  profiling: { name: "Profiling", tier: "rotation", icon: <PiGaugeFill size={40} color="#FFB000" /> },
 
   cmake: {
     name: "CMake",
     tier: "starting",
-    usedIn: "JT4 · Chess Engine",
     icon: <SiCmake size={40} color="#5E9BE0" />,
   },
   googletest: {
     name: "GoogleTest",
     tier: "starting",
-    usedIn: "JT4",
-    icon: <FlaskConical size={40} color="#4285F4" />,
+    icon: <PiFlaskFill size={40} color="#4285F4" />,
   },
   docker: { name: "Docker", tier: "starting", icon: <SiDocker size={40} color="#2496ED" /> },
   githubactions: {
@@ -118,19 +110,16 @@ export const SKILLS: Readonly<Record<string, Skill>> = {
   qt: {
     name: "Qt (PySide6)",
     tier: "starting",
-    usedIn: "JT4",
     icon: <SiQt size={40} color="#41CD52" />,
   },
   springboot: {
     name: "Spring Boot",
     tier: "starting",
-    usedIn: "STARS · PortRN",
     icon: <SiSpringboot size={40} color="#6DB33F" />,
   },
   postgresql: {
     name: "PostgreSQL",
     tier: "starting",
-    usedIn: "PortRN",
     icon: <SiPostgresql size={40} color="#4169E1" />,
   },
   redis: { name: "Redis", tier: "rotation", icon: <SiRedis size={40} color="#FF4438" /> },
