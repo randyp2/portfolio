@@ -120,6 +120,43 @@ export const PROJECT_POSTS: Readonly<Record<string, ProjectPost>> = {
       },
     ],
   },
+  p5: {
+    body: [
+      {
+        type: "paragraph",
+        text: "Over five 10-second loopback runs, UDP and TCP both held 200,000 payloads/s with a median pacing error under 0.004% and every sent datagram or byte received. Getting there meant rethinking what a timer tick actually means.",
+      },
+      { type: "heading", text: "One tick was not one packet" },
+      {
+        type: "paragraph",
+        text: "My first pacer assumed every ticker event should send one packet. At 100k it was already 0.7% short, and at 150k it was missing 6% of its target. Go's ticker drops ticks when the receiver is slow, so whenever a send or the scheduler delayed the loop, those send opportunities were just gone. They never even reached the network.",
+      },
+      {
+        type: "paragraph",
+        text: "I could have kept a backlog of every missed send, but one stall could turn into a burst of thousands of packets, and a sender that stays slow would grow that backlog forever. Instead the timer became a wake-up signal. When it fires, the pacer checks how many deadlines have passed and sends that many, capped at what fits in a 5 ms window. Anything older gets dropped. It works a lot like a token bucket.",
+      },
+      {
+        type: "code",
+        language: "go",
+        code: "// maxCatchUpWindow defines the maximum duration of accumulated delay the pacer\n// will attempt to compensate for in a single burst.\nconst maxCatchUpWindow = 5 * time.Millisecond",
+      },
+      { type: "heading", text: "Losing a fraction of a nanosecond" },
+      {
+        type: "paragraph",
+        text: "Once the pacer stopped losing sends, a new problem showed up. 150k was overshooting every run. One second divided by 150,000 is 6,666.666... ns, but time.Duration only stores whole nanoseconds, so my interval was 6,666 ns, which is closer to 150,015 packets per second. I started carrying the leftover fraction into later deadlines, so the intervals go 6,666, 6,667, 6,667 and add up exactly. The median moved from 150,014.9 to 149,999.8.",
+      },
+      { type: "heading", text: "Watching it live" },
+      {
+        type: "paragraph",
+        text: "The --tui flag opens a Bubble Tea dashboard with live rates, animated paths from each stream to its target, and the scenario timeline. You can pause a stream or edit its rate mid-run, and the change stays pending until the engine confirms it. I wanted to see what the engine was doing instead of reading it back from logs afterward.",
+      },
+      { type: "heading", text: "What I'm measuring next" },
+      {
+        type: "paragraph",
+        text: "These numbers are small payloads over loopback, not a promise about a real network. The scenario clock also starts before TCP finishes connecting, so setup eats into the run. Next I want to start timing after streams are ready, then test larger payloads, more streams, and remote hosts before calling 200k a limit.",
+      },
+    ],
+  },
   w1: {
     body: [
       { type: "heading", text: "From finding a service to booking" },

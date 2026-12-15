@@ -124,6 +124,25 @@ export const PERSONAL_PROJECTS: readonly Project[] = [
       },
     ],
   },
+  {
+    id: "p5",
+    image: "/media/trafficcontrol-demo.mp4",
+    title: "TrafficControl",
+    description:
+      "A config-driven UDP and TCP traffic generator that holds 200k payloads/s with a live terminal dashboard.",
+    details:
+      "I built TrafficControl to exercise systems before real clients and production traffic exist. A YAML scenario runs multiple UDP and TCP streams and schedules rate changes, latency, seeded loss, pauses, and stops. I wanted to know how close a sender could stay to its target rate, and what got in the way when it couldn't.",
+    tags: ["Go", "UDP", "TCP", "Bubble Tea"],
+    status: "In Development",
+    links: [
+      {
+        label: "GitHub repository",
+        href: "https://github.com/randyp2/TrafficControl",
+        includeOnCard: true,
+        includeInReadMore: false,
+      },
+    ],
+  },
 ];
 
 export const WORK_PROJECTS: readonly Project[] = [
@@ -194,6 +213,7 @@ const ALL_PROJECTS: readonly Project[] = [
 const SHOWCASE_ORDER: readonly { id: string; isFeatured: boolean }[] = [
   { id: "p1", isFeatured: true }, // PortRN
   { id: "l1", isFeatured: true }, // Chess
+  { id: "p5", isFeatured: true }, // TrafficControl
   { id: "p4", isFeatured: true }, // HotelGuard, 1st place
   { id: "w1", isFeatured: false }, // CRJ Website
   { id: "p2", isFeatured: false }, // DSA Visualizer
